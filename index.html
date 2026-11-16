@@ -1,0 +1,1246 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>取扱サービス一覧｜メディアパートナーズ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Old+Mincho:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#1A2A6C; --blue:#2E63E6; --ink:#141B3D; --sub:#5A6488; --line:#D9DCEE;
+  --mincho:"Zen Old Mincho",serif; --gothic:"Zen Kaku Gothic New",sans-serif; --dot:"DotGothic16",monospace;
+  --w-bg:rgba(13,16,44,.95); --w-ln:#E9E6FF; --w-in:#2E3478; --gold:#FFD66B; --mint:#7EF0E6;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#0b0f24;color:#EEF0FF;font-family:var(--gothic);-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated;touch-action:none;cursor:grab}
+#gl.dragging{cursor:grabbing}
+
+.win{position:fixed;z-index:20;background:var(--w-bg);color:#EEF0FF;font-family:var(--gothic);font-weight:500;
+  border:3px solid var(--w-ln);box-shadow:0 0 0 3px #070818, inset 0 0 0 3px var(--w-in), 6px 6px 0 3px rgba(0,0,0,.45)}
+.win[hidden]{display:none}
+
+.hud-title{position:fixed;z-index:10;top:18px;left:22px;pointer-events:none;text-shadow:2px 2px 0 #05060f}
+.hud-title .co{font-family:var(--dot);font-size:12px;letter-spacing:.24em;color:#AEB8F0}
+.hud-title h1{font-family:var(--mincho);font-weight:900;font-size:30px;letter-spacing:.12em;line-height:1.3;color:#fff}
+.hud-title .sub{font-family:var(--gothic);font-weight:500;font-size:14px;color:#C9D0F5;margin-top:2px;letter-spacing:.06em}
+.proto{display:inline-block;margin-left:12px;vertical-align:7px;font-family:var(--gothic);font-weight:700;font-size:12px;color:#0b0f24;background:var(--gold);padding:2px 8px;box-shadow:2px 2px 0 #05060f;letter-spacing:.1em}
+
+.pal{position:fixed;z-index:10;top:72px;right:20px;display:flex;align-items:center;gap:8px;font-family:var(--dot);font-size:12px;color:#C9D0F5}
+.pal button{display:grid;grid-template-columns:repeat(4,8px);grid-template-rows:repeat(2,8px);padding:3px;border:2px solid transparent;background:#070818}
+.pal button[aria-pressed="true"]{border-color:#fff}
+.pal button i{display:block;width:8px;height:8px}
+.pal button:focus-visible{outline:2px solid var(--gold)}
+
+/* ズーム */
+.zoom{position:fixed;z-index:10;right:20px;bottom:20px;display:flex;flex-direction:column;gap:6px}
+.zoom button{width:40px;height:40px;font-family:var(--dot);font-size:20px;line-height:1;position:static}
+.zoom button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+/* 地区の名札・看板 */
+.tags{position:fixed;inset:0;z-index:5;pointer-events:none}
+.dplate{position:absolute;transform:translate(-50%,0);white-space:nowrap;font-family:var(--gothic);font-weight:700;font-size:14px;color:#FFF4D6;pointer-events:auto;
+  background:#2a1d10;padding:3px 10px 4px;border:2px solid #E8B96A;box-shadow:0 0 0 2px #120b05, 3px 3px 0 2px rgba(0,0,0,.5);cursor:pointer;transition:opacity .2s}
+.dplate:hover{background:#4a3218}
+.dplate small{font-size:11px;color:#E8C88E;margin-left:6px}
+.dplate .q{display:none;margin-left:6px;color:#0b0f24;background:var(--gold);padding:0 4px;font-size:12px}
+.dplate.qlit .q{display:inline}
+.dplate.qlit{border-color:var(--gold)}
+.dplate:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.pplate{position:absolute;transform:translate(-50%,0);white-space:nowrap;font-family:var(--dot);font-size:12px;letter-spacing:.16em;color:#E9E6FF;background:rgba(26,42,108,.9);padding:1px 9px;border:2px solid #8DA0D8}
+.sign{position:absolute;transform:translate(-50%,-100%);font-family:var(--gothic);font-weight:700;text-align:center;white-space:nowrap;
+  background:#2a1d10;color:#FFF4D6;padding:6px 12px 7px;border:3px solid #E8B96A;box-shadow:0 0 0 3px #120b05, 4px 4px 0 3px rgba(0,0,0,.5);opacity:0;transition:opacity .12s}
+.sign.on{opacity:1}
+.sign b{display:block;font-weight:700;font-size:16px;letter-spacing:.04em}
+.sign small{display:block;font-size:11.5px;color:#E8C88E;margin-top:1px}
+.sign::after{content:"";position:absolute;left:50%;bottom:-13px;width:6px;height:10px;margin-left:-3px;background:#6b4a26;box-shadow:0 0 0 2px #120b05}
+.newtag{position:absolute;transform:translate(-50%,-100%);font-family:var(--dot);font-size:11px;color:#0b0f24;background:var(--gold);padding:0 5px;box-shadow:0 0 0 2px #120b05;animation:blink 1.2s steps(2) infinite}
+
+.hint{left:50%;bottom:20px;transform:translateX(-50%);padding:8px 16px;font-size:14px;white-space:nowrap}
+.hint .blink{color:var(--gold);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+
+.qbtn{position:fixed;z-index:21;left:22px;bottom:20px;padding:9px 16px 9px 14px;font-size:15px;display:flex;gap:10px;align-items:center}
+.qbtn .n{background:var(--gold);color:#0b0f24;padding:0 6px;display:none}
+.qbtn .n.on{display:inline}
+.qbtn:focus-visible,.mi:focus-visible,.qi input:focus-visible+.box,.m-x:focus-visible,.m-foot button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.quest{left:22px;bottom:76px;width:340px;max-height:calc(100vh - 190px);display:flex;flex-direction:column}
+.quest .w-head{padding:12px 16px 8px;border-bottom:2px dashed #3a3f86}
+.w-ttl{font-size:17px;color:var(--gold);letter-spacing:.06em}
+.w-sub{font-size:12.5px;color:#C9D0F5;margin-top:3px;line-height:1.55}
+.q-list{list-style:none;overflow:auto;padding:6px 8px 6px 10px;flex:1}
+.qi label{display:grid;grid-template-columns:22px 1fr;gap:8px;align-items:start;padding:6px 6px;font-size:14px;line-height:1.5;cursor:pointer}
+.qi label:hover{background:#1d2160}
+.qi input{position:absolute;opacity:0;width:1px;height:1px}
+.box{width:16px;height:16px;margin-top:3px;border:2px solid #E9E6FF;background:#070818;position:relative}
+.qi input:checked+.box{background:var(--gold);border-color:var(--gold)}
+.qi input:checked+.box::after{content:"";position:absolute;left:3px;top:0;width:5px;height:9px;border:solid #0b0f24;border-width:0 3px 3px 0;transform:rotate(40deg)}
+.qi input:checked~span{color:#FFF4D6}
+.q-foot{padding:9px 16px 11px;border-top:2px dashed #3a3f86;font-size:13px;color:#C9D0F5;display:flex;justify-content:space-between;gap:8px}
+.q-foot b{color:var(--gold);font-weight:400}
+.q-foot button{text-decoration:underline;text-underline-offset:3px}
+
+.menu{right:26px;top:50%;transform:translateY(-50%);width:400px;max-height:min(80vh,680px);display:flex;flex-direction:column}
+.m-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:13px 16px 9px;border-bottom:2px dashed #3a3f86}
+.m-ttl{font-size:19px;color:var(--gold);letter-spacing:.04em}
+.m-ttl::before{content:"◆ ";color:var(--mint)}
+.m-desc{font-size:12.5px;color:#C9D0F5;margin-top:3px;line-height:1.55}
+.m-x{font-size:14px;padding:2px 8px;border:2px solid #E9E6FF;white-space:nowrap}
+.m-x:hover{background:#2E3478}
+.m-list{list-style:none;overflow:auto;padding:6px 6px 6px 8px;flex:1}
+.mi{width:100%;display:grid;grid-template-columns:16px 1fr auto;gap:6px;align-items:baseline;text-align:left;padding:7px 8px;font-size:15px;line-height:1.45}
+.mi .cur{color:var(--gold);visibility:hidden}
+.mi .pr{font-size:12px;color:#AEB8F0;white-space:nowrap;max-width:9.5em;overflow:hidden;text-overflow:ellipsis}
+.mi .hit,.mi .nw{display:none;margin-left:6px;font-size:11px;color:#0b0f24;background:var(--gold);padding:0 4px;vertical-align:2px}
+.mi.match .hit,.mi.isnew .nw{display:inline}
+.mi:hover,.mi:focus-visible{background:#2E3478}
+.mi:hover .cur,.mi:focus-visible .cur{visibility:visible;animation:blink 1s steps(2) infinite}
+.m-foot{display:flex;justify-content:space-between;padding:8px 12px 11px;border-top:2px dashed #3a3f86;font-size:13px}
+.m-foot button{padding:2px 6px}
+.m-foot button:hover{color:var(--gold)}
+
+.boot{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:#0b0f24;font-family:var(--dot);font-size:16px;color:#C9D0F5;transition:opacity .6s;text-align:center;padding:20px}
+.boot.off{opacity:0;pointer-events:none}
+
+/* 公式LINE */
+.line-cta{position:fixed;z-index:22;top:16px;right:20px;display:inline-flex;align-items:center;gap:8px;padding:10px 18px 10px 14px;
+  background:#06C755;color:#fff;text-decoration:none;font-family:var(--gothic);font-weight:700;font-size:15px;letter-spacing:.04em;
+  border:3px solid #fff;box-shadow:0 0 0 3px #04461f, 4px 4px 0 3px rgba(0,0,0,.4);transition:transform .15s, background .15s}
+.line-cta:hover{background:#05b04b;transform:translateY(-2px)}
+.line-cta:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+.line-cta svg{width:20px;height:20px;fill:#fff;flex:0 0 auto}
+.line-cta.big{position:static;font-size:17px;padding:13px 26px 13px 20px}
+
+/* 分野から探す */
+.cats{left:22px;top:120px;width:300px;padding:12px 10px 10px;transition:opacity .2s}
+.cats.off{opacity:0;pointer-events:none}
+.cats .w-ttl{padding:0 6px 8px;border-bottom:2px dashed #3a3f86;margin-bottom:4px}
+.cats ul{list-style:none}
+.ci{width:100%;display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;text-align:left;padding:7px 8px;font-size:14.5px;line-height:1.4}
+.ci .cc{font-size:12px;color:#AEB8F0;font-family:var(--dot)}
+.ci .cc::after{content:"件"}
+.ci .cq{display:none;font-size:11px;color:#0b0f24;background:var(--gold);padding:0 4px}
+.ci.qlit .cq{display:inline}
+.ci:hover,.ci:focus-visible,.ci.on{background:#2E3478}
+.ci.on{box-shadow:inset 3px 0 0 var(--gold)}
+.ci:focus-visible,.all-open:focus-visible,.listbtn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.all-open{display:block;width:100%;margin-top:8px;padding:9px 8px;font-size:14px;font-weight:700;color:#0b0f24;background:var(--gold);box-shadow:3px 3px 0 #05060f}
+.all-open:hover{background:#ffe58a}
+.listbtn{display:none}
+.hint-sp{display:none}
+
+/* すべてのサービス一覧 */
+.all{position:fixed;inset:0;z-index:150;overflow:auto;background:#E8E6F5;color:#1E2433;font-family:var(--gothic);overscroll-behavior:contain}
+.all[hidden]{display:none}
+.all-in{max-width:1080px;margin:0 auto;padding:40px 32px 56px}
+.all-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.all-co{font-family:var(--dot);font-size:12px;letter-spacing:.24em;color:#5A6488}
+.all-head h2{font-family:var(--mincho);font-weight:900;font-size:34px;letter-spacing:.1em;color:var(--navy);line-height:1.3}
+.all-sub{font-size:14px;color:#454D70;margin-top:4px}
+.all-x{flex:0 0 auto;padding:9px 16px;font-size:14px;font-weight:700;color:var(--navy);background:#fff;border:2px solid var(--navy);box-shadow:3px 3px 0 var(--navy)}
+.all-x:hover{background:#EFEDFA}
+.all-x:focus-visible,.ai:focus-visible,.all-chips a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.all-chips{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 6px;position:sticky;top:0;padding:10px 0;background:#E8E6F5;z-index:2}
+.all-chips a{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;font-size:13.5px;font-weight:700;color:var(--navy);text-decoration:none;background:#fff;border:2px solid #C9CCEA}
+.all-chips a:hover{border-color:var(--navy)}
+.all-chips small{font-family:var(--dot);font-size:11px;color:#5A6488}
+.all-sec{margin-top:26px;background:#FCFCFE;border:2px solid var(--navy);box-shadow:5px 5px 0 rgba(26,42,108,.18);padding:20px 24px 16px}
+.all-sec h3{font-family:var(--mincho);font-weight:900;font-size:22px;color:var(--navy);letter-spacing:.06em;display:flex;align-items:baseline;gap:10px}
+.all-sec h3::before{content:"";width:10px;height:10px;background:var(--blue);box-shadow:3px 3px 0 var(--navy);align-self:center}
+.all-sec h3 small{font-family:var(--gothic);font-size:13px;font-weight:500;color:#5A6488;letter-spacing:0}
+.all-desc{font-size:13.5px;color:#454D70;margin:4px 0 10px}
+.all-sec ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;column-gap:28px}
+.ai{width:100%;display:flex;justify-content:space-between;align-items:baseline;gap:12px;text-align:left;padding:9px 4px;border-bottom:1px dashed #D6D9EC}
+.ai:hover{background:#EFEDFA}
+.ai .an{font-size:15px;font-weight:700;color:#1E2433;line-height:1.45}
+.ai .ap{flex:0 0 auto;font-size:12.5px;color:#4A5275;white-space:nowrap;max-width:12em;overflow:hidden;text-overflow:ellipsis}
+.ai.match .an::before{content:"！";color:#0b0f24;background:var(--gold);font-size:11px;padding:0 3px;margin-right:6px;vertical-align:2px}
+.anew{font-style:normal;margin-left:6px;font-size:10.5px;color:#0b0f24;background:var(--gold);padding:0 4px;vertical-align:2px}
+.all-line{margin-top:34px;text-align:center;background:var(--navy);color:#fff;padding:26px 20px 28px;box-shadow:5px 5px 0 rgba(26,42,108,.25)}
+.all-line .all-note{font-family:var(--gothic);font-weight:500;font-size:13.5px;margin:-8px 0 16px;color:#C9D0F5}
+.all-line p{font-family:var(--mincho);font-weight:700;font-size:18px;margin-bottom:16px;line-height:1.6}
+
+.rd-pcnote{margin-top:8px;text-align:center;font-size:12px;color:#5A6488}
+.rd-cta svg{width:19px;height:19px;fill:currentColor;margin-right:8px;flex:0 0 auto}
+.rd-cta{background:#06C755 !important}
+.rd-cta:hover{background:#05b04b !important}
+
+@media (max-width:700px){
+  .hud-title{top:12px;left:14px}
+  .hud-title h1{font-size:22px}
+  .hud-title .co{font-size:10px}
+  .hud-title .sub{display:none}
+  .pal{display:none}
+  .line-cta{top:12px;right:12px;padding:8px 12px 8px 10px;font-size:13px;border-width:2px}
+  .line-cta span{display:none}
+  .line-cta.big span,.line-cta:not(.big)::after{display:inline}
+  .line-cta:not(.big)::after{content:"LINEで相談"}
+  .hint-sp{display:block;left:12px;right:12px;top:76px;padding:6px 10px;font-size:12.5px;text-align:center}
+  .cats{display:none}
+  .listbtn{display:block;left:auto;right:64px;bottom:14px;font-size:14px;padding:8px 12px}
+  .all-in{padding:24px 14px 40px}
+  .all-head{flex-direction:column-reverse}
+  .all-x{align-self:flex-end}
+  .all-head h2{font-size:26px}
+  .all-sec{padding:16px 14px 10px}
+  .all-sec ul{grid-template-columns:1fr}
+  .all-chips{position:static;flex-wrap:nowrap;overflow-x:auto;margin:16px -14px 0;padding:8px 14px}
+  .all-chips a{flex:0 0 auto}
+  .ai{flex-direction:column;gap:2px}
+  .ai .ap{max-width:none;white-space:normal}
+  .pal span{display:none}
+  .pal button{grid-template-columns:repeat(4,6px);grid-template-rows:repeat(2,6px)}
+  .pal button i{width:6px;height:6px}
+  .zoom{right:12px;bottom:14px}
+  .zoom button{width:38px;height:38px}
+  .hint{display:none}
+  .dplate{font-size:12px;padding:2px 7px}
+  .dplate small{display:none}
+  .qbtn{left:12px;bottom:14px;font-size:14px;padding:8px 12px}
+  .quest{left:8px;right:8px;width:auto;bottom:66px;max-height:62vh}
+  .menu{left:8px;right:8px;width:auto;top:auto;bottom:10px;transform:none;max-height:54vh}
+  .m-ttl{font-size:17px}
+  .mi{font-size:14.5px}
+}
+
+/* ---------- 開いた本（v3：雑誌の見開き） ---------- */
+.stage{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:16px;overflow:hidden;
+  perspective:2600px;visibility:hidden;pointer-events:none;background:rgba(232,229,246,0);transition:background .5s, backdrop-filter .5s}
+.stage.vis{visibility:visible}
+.stage.show{pointer-events:auto;background:rgba(229,226,245,.88);backdrop-filter:blur(8px)}
+.book{--W:440px;--H:min(calc(100vh - 110px),660px);position:relative;width:calc(var(--W)*2);height:var(--H);transform-style:preserve-3d;transform-origin:75% 50%;
+  transform:translateX(calc(var(--W)*-.5));transition:transform .8s cubic-bezier(.22,.8,.2,1), opacity .35s;outline:none}
+.stage.open .book{transform:translateX(0)}
+.leaf{position:absolute;top:0;width:var(--W);height:var(--H)}
+.cover{left:var(--W);transform-origin:0 50%;transform-style:preserve-3d;transition:transform 1.1s cubic-bezier(.6,.04,.24,1);z-index:3}
+.stage.open .cover{transform:rotateY(-180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.face.back{transform:rotateY(180deg)}
+
+/* 表紙：背表紙と同じ布・色・箔 */
+.cv{position:absolute;inset:0;overflow:hidden;color:var(--t);border-radius:3px 8px 8px 3px;
+  background:
+    linear-gradient(90deg, rgba(0,0,0,.32) 0, rgba(255,255,255,.12) 2.4%, rgba(0,0,0,0) 6%, rgba(0,0,0,0) 95%, rgba(0,0,0,.14) 100%),
+    radial-gradient(120% 70% at 75% 8%, rgba(255,255,255,.16), transparent 60%),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.045) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(0,0,0,.05) 0 1px, transparent 1px 4px),
+    var(--c);
+  box-shadow:0 40px 70px -28px rgba(26,30,90,.55)}
+.back .cv{border-radius:8px 3px 3px 8px;
+  background:
+    linear-gradient(270deg, rgba(0,0,0,.30) 0, rgba(0,0,0,.08) 5%, rgba(0,0,0,0) 10%),
+    radial-gradient(120% 70% at 30% 8%, rgba(255,255,255,.16), transparent 60%),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.045) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(0,0,0,.05) 0 1px, transparent 1px 4px),
+    var(--c)}
+.cv-frame{position:absolute;inset:22px;border:1px solid var(--f);opacity:.75;border-radius:2px}
+.cv-frame::after{content:"";position:absolute;inset:5px;border:1px solid var(--f);opacity:.45}
+.cv-band{position:absolute;left:22px;right:22px;height:4px;border-top:1px solid var(--f);border-bottom:1px solid var(--f);opacity:.8}
+.cv-band.t{top:76px}.cv-band.b{bottom:76px}
+.cv-no{position:absolute;top:40px;left:44px;font-family:var(--mincho);font-size:15px;letter-spacing:.14em;color:var(--f)}
+.cv-genre{position:absolute;bottom:40px;left:44px;font-size:13px;letter-spacing:.2em;color:var(--f);font-weight:500}
+.cv-ttl{position:absolute;top:104px;bottom:104px;right:56px;display:flex;flex-direction:column;align-items:flex-start;gap:14px;
+  writing-mode:vertical-rl;text-orientation:mixed;font-family:var(--mincho);font-weight:900;color:var(--t);
+  text-shadow:0 1px 0 rgba(255,255,255,.14), 0 -1px 0 rgba(0,0,0,.28)}
+.cv-ttl .m{font-size:var(--ts);letter-spacing:.12em;line-height:1.25}
+.cv-ttl .s{font-size:17px;font-weight:700;letter-spacing:.1em;color:var(--f);line-height:1.5}
+.cv-mark{position:absolute;bottom:34px;right:44px;width:46px;height:32px}
+.cv-mark path{fill:var(--f);opacity:.8}
+
+/* 右ページ：読み物 */
+.page-r{left:var(--W);border-radius:0 8px 8px 0;background:#FCFCFE;color:#1E2433;overflow:auto;overscroll-behavior:contain;
+  box-shadow:inset 22px 0 26px -18px rgba(40,40,90,.30), 0 40px 70px -28px rgba(26,30,90,.5);
+  padding:42px 44px 28px 48px;display:flex;flex-direction:column}
+.rd-kicker{display:flex;align-items:center;gap:12px;font-size:13px;font-weight:500;color:#3E4FA8;letter-spacing:.1em}
+.rd-kicker::after{content:"";flex:1;height:1px;background:#D6D9EC}
+.rd-quote{margin-top:14px;font-family:var(--mincho);font-weight:700;color:var(--navy);font-size:var(--qs,25px);line-height:1.6}
+.rd-quote p{padding-left:1em;text-indent:-1em}
+.rd-quote p+p{margin-top:6px}
+.rd-quote p.plain{padding-left:0;text-indent:0}
+.rd-lead{margin-top:18px;font-size:15.5px;line-height:1.95;color:#1E2433}
+.rd-note{margin-top:10px;font-size:13.5px;line-height:1.9;color:#454D70}
+.rd-price{margin-top:22px;background:#EFEDFA;border-radius:6px;padding:14px 20px 14px}
+.rd-price .pl{display:block;font-size:12.5px;font-weight:500;color:#3E4FA8;margin-bottom:4px}
+.rd-price .pv{display:block;font-family:var(--mincho);font-weight:700;color:var(--navy);font-size:15.5px;line-height:1.5}
+.rd-price .pline{display:block}
+.rd-price .pline+.pline{margin-top:4px}
+.rd-price .pv b{font-size:1.6em;font-weight:900;letter-spacing:.01em;padding:0 .06em;white-space:nowrap}
+.rd-price .pv b i{font-style:normal;font-size:.6em;font-weight:700;margin-left:.06em}
+.rd-price .pt{display:block;margin-top:4px;font-size:12px;color:#4A5275}
+.rd-cta{margin-top:18px;display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:999px;background:var(--navy);color:#fff;text-decoration:none;font-size:14.5px;font-weight:500;letter-spacing:.08em;transition:background .25s}
+.rd-cta:hover{background:var(--blue)}
+.rd-cta:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.rd-rel{margin-top:auto;padding-top:22px}
+.rd-rel>p{font-size:12.5px;color:#454D70;border-top:1px solid #E3E5F1;padding-top:14px}
+.rel-row{display:flex;flex-direction:column;gap:2px;margin-top:8px}
+.rel{display:flex;align-items:center;gap:12px;text-align:left;padding:5px 0;width:100%;min-width:0}
+.rel .ms{flex:0 0 auto;width:12px;height:34px;border-radius:2px 2px 1px 1px;position:relative;transition:transform .3s;
+  background:linear-gradient(90deg, rgba(0,0,0,.25), rgba(255,255,255,.14) 30%, rgba(0,0,0,0) 60%, rgba(0,0,0,.25)), var(--c);box-shadow:2px 2px 5px rgba(30,30,80,.18)}
+.rel .ms::before{content:"";position:absolute;left:2px;right:2px;top:5px;height:2px;border-top:1px solid var(--f);border-bottom:1px solid var(--f);opacity:.8}
+.rel .nm{font-size:13.5px;color:var(--navy);line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.rel:hover .ms{transform:translateX(3px)}
+.rel:hover .nm{text-decoration:underline;text-underline-offset:3px}
+.rel:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:2px}
+
+/* ページ送り・閉じる */
+.turn,.closeX{position:absolute;z-index:5;display:flex;align-items:center;justify-content:center;border-radius:50%;color:var(--navy);
+  background:rgba(255,255,255,.75);border:1px solid rgba(26,42,108,.12);opacity:0;transition:opacity .4s, background .2s}
+.stage.open .turn,.stage.show .closeX{opacity:1}
+.turn{top:50%;width:48px;height:48px;margin-top:-24px}
+.turn.prev{left:24px}.turn.next{right:24px}
+.closeX{top:20px;right:24px;width:44px;height:44px}
+.turn:hover,.closeX:hover{background:#fff}
+.turn svg,.closeX svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.turn:focus,.closeX:focus{outline:none}
+.turn:focus-visible,.closeX:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.counter{position:absolute;bottom:22px;left:0;right:0;text-align:center;font-family:var(--mincho);font-size:13px;color:#4A5275;letter-spacing:.12em;opacity:0;transition:opacity .4s}
+.stage.open .counter{opacity:1}
+
+@media (max-width:1000px){
+  .book{--W:min(45vw,380px);--H:min(78vh,560px)}
+  .page-r{padding:34px 28px 24px 34px}
+  .cv-ttl{right:40px}
+  .turn.prev{left:8px}.turn.next{right:8px}
+}
+@media (max-width:640px){
+  .stage{padding:60px 12px 12px;align-items:flex-start}
+  .book{--W:calc(100vw - 24px);--H:calc(100dvh - 76px);width:var(--W);transform:none;transform-origin:50% 50%}
+  .stage.open .book{transform:none}
+  .page-r{left:0;border-radius:8px;padding:calc(var(--H)*.25 + 24px) 22px 22px;box-shadow:0 30px 60px -24px rgba(26,30,90,.5)}
+  .cover{left:0;height:var(--H);transform:none !important;transition:height .85s cubic-bezier(.6,.04,.24,1);overflow:hidden;border-radius:8px 8px 0 0}
+  .stage.open .cover{height:calc(var(--H)*.25)}
+  .face.back{display:none}
+  .cv{border-radius:8px 8px 0 0}
+  .cv-frame{inset:10px}
+  .cv-band{display:none}
+  .cv-no{top:20px;left:24px;font-size:13px}
+  .cv-genre{top:21px;bottom:auto;left:auto;right:24px;font-size:11.5px}
+  .cv-ttl{writing-mode:horizontal-tb;top:auto;bottom:20px;left:24px;right:72px;gap:2px}
+  .cv-ttl .m{font-size:var(--tsm);letter-spacing:.04em;line-height:1.3}
+  .cv-ttl .s{font-size:13px;letter-spacing:.04em}
+  .cv-mark{bottom:20px;right:22px;width:36px;height:25px}
+  .rd-quote{font-size:calc(var(--qs,25px) - 3px)}
+  .rd-lead{font-size:15px}
+  .turn,.counter{display:none}
+  .closeX{top:10px;right:12px}
+}
+
+.stage{z-index:200}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-label="取扱サービスを建物で表した3D表示"></canvas>
+<div class="boot" id="boot">読み込んでいます…</div>
+
+<div class="hud-title">
+  <p class="co">MEDIA PARTNERS</p>
+  <h1>取扱サービス一覧</h1>
+  <p class="sub" id="sub"></p>
+</div>
+<a class="line-cta" id="lineTop" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.6 1.6 4.9 4 6.4-.2.9-.7 2.4-1.6 3.4 1.9-.2 3.7-1 5-2.1.8.2 1.7.3 2.6.3 5.5 0 10-3.6 10-8s-4.5-8-10-8Z"/></svg><span>公式LINEで相談する</span></a>
+<div class="pal" role="group" aria-label="色のパレット"><span>いろ</span></div>
+<nav class="win cats" id="cats" aria-label="分野から探す">
+  <p class="w-ttl">分野から探す</p>
+  <ul id="catList"></ul>
+  <button class="all-open" type="button" id="allOpen">すべてのサービスを一覧で見る</button>
+</nav>
+<div class="zoom"><button class="win" id="zin" type="button" aria-label="近づく">+</button><button class="win" id="zout" type="button" aria-label="遠ざかる">−</button></div>
+<div class="tags" id="tags"></div>
+
+<p class="win hint" id="hint"><span class="blink">▶</span> ドラッグで移動・ホイールで拡大縮小。建物にマウスを乗せるとサービス名、押すと詳しい内容が開きます</p>
+<p class="win hint-sp" id="hintSp">指で動かす・2本指で拡大縮小・建物を押すと詳しい内容</p>
+<button class="win listbtn" id="listBtn" type="button">一覧で見る</button>
+
+<button class="win qbtn" id="qbtn" type="button" aria-expanded="false" aria-controls="quest">お悩みから探す<span class="n" id="qn">0</span></button>
+<section class="win quest" id="quest" hidden aria-label="お悩みから探す">
+  <div class="w-head"><p class="w-ttl">お悩みから探す</p><p class="w-sub">いま困っていることを選ぶと、合うサービスの建物に「！」が立ちます。いくつでも選べます。</p></div>
+  <ul class="q-list" id="qList"></ul>
+  <div class="q-foot"><span>合うサービス <b id="qCnt">0</b>件</span><button type="button" id="qReset">選んだお悩みをすべて外す</button></div>
+</section>
+
+<section class="win menu" id="menu" hidden aria-labelledby="mTtl">
+  <div class="m-head"><div><p class="m-ttl" id="mTtl"></p><p class="m-desc" id="mDesc"></p></div><button class="m-x" id="mX" type="button">×とじる</button></div>
+  <ul class="m-list" id="mList"></ul>
+  <div class="m-foot"><button type="button" id="mPrev">◀ 前の分野</button><button type="button" id="mNext">次の分野 ▶</button></div>
+</section>
+
+<section class="all" id="all" hidden aria-labelledby="allTtl">
+  <div class="all-in">
+    <header class="all-head">
+      <div><p class="all-co">MEDIA PARTNERS</p><h2 id="allTtl">取扱サービス一覧</h2><p class="all-sub" id="allSub"></p></div>
+      <button class="all-x" type="button" id="allX">×　街の表示にもどる</button>
+    </header>
+    <nav class="all-chips" id="allChips" aria-label="分野"></nav>
+    <div id="allBody"></div>
+    <div class="all-line">
+      <p>気になるサービスがあれば、サービス名を添えて公式LINEでご連絡ください。</p><p class="all-note">寺西が直接、LINEでお返事します。売り込みのご連絡を頻繁に送ることはありません。</p>
+      <a class="line-cta big" id="lineAll" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.6 1.6 4.9 4 6.4-.2.9-.7 2.4-1.6 3.4 1.9-.2 3.7-1 5-2.1.8.2 1.7.3 2.6.3 5.5 0 10-3.6 10-8s-4.5-8-10-8Z"/></svg><span>公式LINEで相談する</span></a>
+    </div>
+  </div>
+</section>
+
+<div class="stage" id="stage" role="dialog" aria-modal="true" aria-label="サービスの詳細" aria-hidden="true">
+  <button class="closeX" id="closeX" type="button" aria-label="閉じる"><svg viewBox="0 0 18 18"><path d="M3 3l12 12M15 3L3 15"/></svg></button>
+  <button class="turn prev" id="prevB" type="button" aria-label="前のサービス"><svg viewBox="0 0 18 18"><path d="M11 3L5 9l6 6"/></svg></button>
+  <button class="turn next" id="nextB" type="button" aria-label="次のサービス"><svg viewBox="0 0 18 18"><path d="M7 3l6 6-6 6"/></svg></button>
+  <div class="book" id="book" tabindex="-1">
+    <div class="leaf page-r" id="pageR"></div>
+    <div class="leaf cover" id="cover"><div class="face front" id="front"></div><div class="face back" id="back"></div></div>
+  </div>
+  <p class="counter" id="counter"></p>
+</div>
+
+
+
+<script src="services.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ===== 商材データ（services.js から） ===== */
+const DIST = window.MP_DISTRICTS || [], SRV = window.MP_SERVICES || [], ISSUES = window.MP_ISSUES || [];
+const COVER = {
+  ai:['#1A2A6C','#2E63E6','#E9ECF8','#12193F','#3D5BD9','#A9C1F2','#24306E','#F2F0FA','#5070E8'],
+  mk:['#5B4FB3','#B9B4EE','#2B2F7A','#E7E3FA','#7C6FD6','#3A2F86','#CFC8F5','#8D7FE0'],
+  cost:['#3D4F86','#A3B4D9','#1F2C57','#E4E9F4','#6A7DB5','#2C3B6E','#C3CEE8'],
+  hr:['#2B2F7A','#F4F1E8','#1A2A6C','#9FA8DA','#43479A','#E3DEF5'],
+  ppl:['#2E63E6','#DCE6FF','#1D3FA8','#8FB0F5','#13204F','#BFD1FA'],
+  fund:['#4A3F9E','#E9E5F7','#26245F','#A79CE8','#6559C4','#D6D0F2'],
+  _:['#3A2F86','#E7E3FA','#2E63E6','#CFC8F5','#1A2A6C']
+};
+const lum = hex => { const n=parseInt(hex.slice(1),16); const r=(n>>16)/255,g=(n>>8&255)/255,b=(n&255)/255; return .2126*r+.7152*g+.0722*b; };
+const SHELVES = DIST.map(d=>({id:d.key, name:d.name, desc:d.desc, books:[]}));
+const LIST = [], byId = {};
+SRV.forEach(s=>{
+  const sh = SHELVES.find(x=>x.id===s.district); if(!sh) return;
+  const pal = COVER[s.district] || COVER._, c = pal[sh.books.length % pal.length], light = lum(c) > .55;
+  const b = Object.assign({}, s, {sh:s.district, c, t: light?'#1A2A6C':'#F4F0E4', f: light?'#7076AE':'#C9CCEA'});
+  b.issues = ISSUES.filter(x=>x[1].includes(b.id)).map(x=>x[0]);
+  sh.books.push(b); LIST.push(b); byId[b.id] = b;
+});
+
+/* ===== 公式LINE ===== */
+const LINE_ID='@052hxwuh';
+const LINE_ADD=`https://line.me/R/ti/p/${LINE_ID}`;
+const TOUCH=matchMedia('(pointer:coarse)').matches;
+const lineFor=b=>TOUCH?`https://line.me/R/oaMessage/${LINE_ID}/?${encodeURIComponent(`「${b.name}」について話を聞きたいです`)}`:LINE_ADD;
+['lineTop','lineAll'].forEach(id=>document.getElementById(id).href=LINE_ADD);
+
+/* ===== 本のモーダル（index.html v3 と同じもの） ===== */
+const shelvesEl = { querySelector: () => null };
+/* ---------- 本を開く（v3） ---------- */
+const stage=document.getElementById('stage'), book=document.getElementById('book'), front=document.getElementById('front'), back=document.getElementById('back'), pageR=document.getElementById('pageR'), counter=document.getElementById('counter');
+const BLOB='M8 52C2 40 4 22 14 14c9-7 18 2 22 10 4-10 10-22 22-22 13 0 20 14 26 28 6 14 22 12 28 24 6 12-2 26-18 26-14 0-20-10-28-18-6 10-14 16-26 14C26 74 14 64 8 52Z';
+const pad=n=>String(n).padStart(2,'0');
+const isSP=()=>matchMedia('(max-width:640px)').matches;
+let current=-1, lastSpine=null, timers=[];
+const taxNote=b=>b.tax==='n'?'税抜':b.tax==='i'?'税込':'';
+function splitName(n){const m=n.match(/^(.+?)（(.+)）$/);return m?[m[1],m[2]]:[n,''];}
+function vlen(t){return [...t].reduce((a,ch)=>a+(/[\x20-\x7E]/.test(ch)?.6:1),0);}
+function coverHTML(b,i,s){
+  const [m,sub]=splitName(b.name), L=vlen(m);
+  const ts=Math.max(26,Math.min(46,Math.floor(380/(L*1.15))));
+  const tsm=L>12?20:L>8?23:26;
+  return `<div class="cv" style="--ts:${ts}px;--tsm:${tsm}px"><span class="cv-frame"></span><span class="cv-band t"></span><span class="cv-band b"></span>
+    <p class="cv-no">No.${pad(i+1)}</p><p class="cv-genre">${s.name}</p>
+    <p class="cv-ttl"><span class="m">${m}</span>${sub?`<span class="s">${sub}</span>`:''}</p>
+    <svg class="cv-mark" viewBox="0 0 120 80" aria-hidden="true"><path d="${BLOB}"/></svg></div>`;
+}
+function related(b){
+  const out=[];
+  ISSUES.forEach(([t,ids])=>{ if(b.issues.includes(t)) ids.forEach(id=>{ if(id!==b.id && byId[id] && !out.includes(id)) out.push(id); }); });
+  let label='同じお悩みに合うサービス';
+  if(out.length<2){ label=out.length?label:'同じ分野のサービス'; SHELVES.find(x=>x.id===b.sh).books.forEach(x=>{ if(x.id!==b.id && !out.includes(x.id)) out.push(x.id); }); }
+  return [label,out.slice(0,3).map(id=>byId[id])];
+}
+function fill(b){
+  const i=LIST.indexOf(b), s=SHELVES.find(x=>x.id===b.sh);
+  const vars=`--c:${b.c};--t:${b.t};--f:${b.f}`;
+  front.style.cssText=vars; back.style.cssText=vars;
+  front.innerHTML=back.innerHTML=coverHTML(b,i,s);
+  const has=b.issues.length>0, quotes=has?b.issues:[b.who];
+  const qs = quotes.length>2?19:quotes.length>1?22:25;
+  const isAsk=b.price==='お問い合わせ';
+  const pv=isAsk?'<span class="pline">お問い合わせ</span>':b.price.split(/<br>|／/).map(x=>`<span class="pline">${x.replace(/([0-9][0-9,.]*)(万円|円|%|か月分|割)/g,'<b>$1<i>$2</i></b>')}</span>`).join('');
+  const pt=isAsk?'内容に合わせてお見積りします':taxNote(b);
+  const [rl,rel]=related(b);
+  pageR.innerHTML=`
+    <p class="rd-kicker">${has?'こんなお悩みに':'こんな会社に'}</p>
+    <div class="rd-quote" style="--qs:${qs}px">${quotes.map(q=>has?`<p>「${q}」</p>`:`<p class="plain">${q}</p>`).join('')}</div>
+    <p class="rd-lead">${b.what}</p>
+    ${has?`<p class="rd-note">向いているのは、${b.who}です。</p>`:''}
+    ${b.more?`<p class="rd-note">${b.more}</p>`:''}
+    <div class="rd-price"><span class="pl">料金</span><span class="pv">${pv}</span>${pt?`<span class="pt">${pt}</span>`:''}</div>
+    <a class="rd-cta" href="${lineFor(b)}" target="_blank" rel="noopener" id="cta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.6 1.6 4.9 4 6.4-.2.9-.7 2.4-1.6 3.4 1.9-.2 3.7-1 5-2.1.8.2 1.7.3 2.6.3 5.5 0 10-3.6 10-8s-4.5-8-10-8Z"/></svg>公式LINEでこのサービスを相談する</a>
+    <p class="rd-pcnote">寺西が直接、LINEでお返事します。${TOUCH?'':'PCで押すと、LINEの友だち追加ページが開きます。追加後に、このサービス名を送ってください。'}</p>
+    <div class="rd-rel"><p>${rl}</p><div class="rel-row">${rel.map(x=>`<button class="rel" type="button" data-id="${x.id}" style="--c:${x.c};--f:${x.f}"><span class="ms"></span><span class="nm">${x.name}</span></button>`).join('')}</div></div>`;
+  counter.textContent=`${pad(i+1)} / ${LIST.length}`;
+  book.setAttribute('aria-label',b.name);
+  pageR.scrollTop=0;
+}
+function clearT(){timers.forEach(clearTimeout);timers=[];}
+function spineOf(id){return shelvesEl.querySelector(`[data-id="${id}"] .spine`);}
+function startT(el){
+  const vw=innerWidth, vh=innerHeight, sp=isSP();
+  const base=sp?'':'translateX(calc(var(--W)*-.5)) ';
+  const H=book.offsetHeight||500;
+  if(el){
+    const r=el.getBoundingClientRect();
+    if(r.bottom>0 && r.top<vh){
+      const br=stage.getBoundingClientRect();
+      const cx=sp? br.left+vw/2 : vw/2, cy=sp? 60+H/2 : vh/2;
+      const dx=r.left+r.width/2-cx, dy=r.top+r.height/2-cy, s=Math.max(.15,r.height/H);
+      return `translate(${dx}px,${dy}px) ${base}scale(${s}) rotateY(${sp?0:70}deg)`;
+    }
+  }
+  return `translate(0px,${vh*.4}px) ${base}scale(.6)`;
+}
+function openBook(id, spineEl){
+  const b=byId[id]; if(!b) return;
+  clearT(); if(lastSpine) lastSpine.classList.remove('pulled');
+  current=LIST.indexOf(b); lastSpine=spineEl||spineOf(id); fill(b);
+  stage.classList.remove('open','show'); stage.classList.add('vis');
+  stage.setAttribute('aria-hidden','false'); document.body.style.overflow='hidden';
+  book.style.transition='none'; book.style.transform=startT(lastSpine); book.style.opacity='0';
+  void book.offsetWidth;
+  requestAnimationFrame(()=>{
+    book.style.transition=''; book.style.transform=''; book.style.opacity='';
+    stage.classList.add('show'); if(lastSpine) lastSpine.classList.add('pulled');
+    timers.push(setTimeout(()=>stage.classList.add('open'),780));
+    timers.push(setTimeout(()=>book.focus({preventScroll:true}),820));
+  });
+}
+function gotoId(id){
+  const b=byId[id]; if(!b) return;
+  clearT(); stage.classList.remove('open');
+  if(lastSpine) lastSpine.classList.remove('pulled');
+  lastSpine=spineOf(id); if(lastSpine) lastSpine.classList.add('pulled');
+  timers.push(setTimeout(()=>{ current=LIST.indexOf(b); fill(b); timers.push(setTimeout(()=>stage.classList.add('open'),80)); }, isSP()?700:1000));
+}
+function go(d){ gotoId(LIST[(current+d+LIST.length)%LIST.length].id); }
+function closeBook(){
+  clearT(); stage.classList.remove('open');
+  timers.push(setTimeout(()=>{ book.style.transform=startT(lastSpine); book.style.opacity='0'; stage.classList.remove('show'); }, isSP()?650:900));
+  timers.push(setTimeout(()=>{
+    stage.classList.remove('vis'); stage.setAttribute('aria-hidden','true'); document.body.style.overflow='';
+    book.style.transition='none'; book.style.transform=''; book.style.opacity=''; void book.offsetWidth; book.style.transition='';
+    if(lastSpine){ lastSpine.classList.remove('pulled'); lastSpine.focus({preventScroll:true}); }
+  }, isSP()?1400:1700));
+}
+pageR.addEventListener('click',e=>{
+  const r=e.target.closest('.rel'); if(r){ gotoId(r.dataset.id); return; }
+});
+document.getElementById('closeX').addEventListener('click',closeBook);
+document.getElementById('prevB').addEventListener('click',()=>go(-1));
+document.getElementById('nextB').addEventListener('click',()=>go(1));
+stage.addEventListener('click',e=>{ if(e.target===stage) closeBook(); });
+document.addEventListener('keydown',e=>{ if(!stage.classList.contains('show')) return;
+  if(e.key==='Escape') closeBook(); if(e.key==='ArrowRight') go(1); if(e.key==='ArrowLeft') go(-1); });
+
+
+
+/* ===== 街 ===== */
+(function(){
+if(!window.THREE){ document.getElementById('boot').textContent='3Dの部品を読み込めませんでした。ネットにつないで開き直してください'; return; }
+if(!SRV.length){ document.getElementById('boot').textContent='services.js が見つかりません。update_services.py を実行してください'; return; }
+const P = new URLSearchParams(location.search);
+const SP = matchMedia('(max-width:700px)').matches;
+const PIX = SP ? 3 : 3;               // 何ピクセルを1ドットにするか
+const canvas = document.getElementById('gl');
+let renderer;
+try { renderer = new THREE.WebGLRenderer({canvas, antialias:false, powerPreference:'high-performance'}); }
+catch(e){ document.getElementById('boot').textContent='この端末では3D表示が使えません'; return; }
+renderer.setPixelRatio(1);
+renderer.setClearColor(0x0b0f24, 1);
+
+/* ---------- パレット ---------- */
+const PALS = [
+  {name:'よる', spread:.085, cols:['#05060f','#0b0f24','#151b3d','#1f2a5a','#2b3a78','#3c4f99','#5b6fb8','#8da0d8','#c8d4f0','#ffffff',
+    '#0f2a1e','#1d4a2a','#2f6b2f','#4f8f2f','#7fb83a','#b6e05a','#3a2a1e','#5e4126','#8a6234','#b98d4a','#e0c070',
+    '#ffe58a','#ffb347','#ff7b3a','#d9413a','#8e2340','#3ac6c6','#7ef0e6','#7a4fc2','#c06bd8','#ff9ad5','#4a4f63','#7d8299']},
+  {name:'レトロ', spread:.13, cols:['#000000','#1d2b53','#7e2553','#008751','#ab5236','#5f574f','#c2c3c7','#fff1e8','#ff004d','#ffa300','#ffec27','#00e436','#29adff','#83769c','#ff77a8','#ffccaa']},
+  {name:'たそがれ', spread:.10, cols:['#120d1f','#2a1a3a','#4a2449','#7a2f50','#b2434f','#e0714a','#f5a65b','#ffd88a','#fff4d6','#3b2f5c','#5c4b8a','#8b7fc0','#2f4a5a','#3f7a6a','#7ab48a','#c7e0a0']},
+  {name:'ゲームボーイ', spread:.22, cols:['#0f380f','#306230','#8bac0f','#9bbc0f']},
+];
+const hex2v = h => { const c=new THREE.Color(h); return new THREE.Vector3(c.r,c.g,c.b); };
+let palIdx = +(P.get('pal')||0);
+
+/* ---------- レンダーターゲットと後処理 ---------- */
+let W=1, H=1, rt, rtQ;
+const postScene = new THREE.Scene(), blitScene = new THREE.Scene(), ortho = new THREE.OrthographicCamera(-1,1,1,-1,0,1);
+const quad = new THREE.PlaneGeometry(2,2);
+const palArr = Array.from({length:40}, ()=>new THREE.Vector3());
+const postMat = new THREE.ShaderMaterial({
+  uniforms:{ tColor:{value:null}, tDepth:{value:null}, res:{value:new THREE.Vector2()}, pal:{value:palArr}, palN:{value:1}, spread:{value:.09}, cn:{value:.1}, cf:{value:200} },
+  vertexShader:`varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }`,
+  fragmentShader:`
+    uniform sampler2D tColor; uniform sampler2D tDepth; uniform vec2 res; uniform vec3 pal[40]; uniform int palN; uniform float spread; uniform float cn; uniform float cf;
+    varying vec2 vUv;
+    float lin(float d){ float z=d*2.-1.; return (2.*cn*cf)/(cf+cn-z*(cf-cn)); }
+    float b2(vec2 q){ return 2.*q.x+3.*q.y-4.*q.x*q.y; }
+    float bayer4(vec2 p){ vec2 q=mod(p,4.); vec2 a=mod(q,2.); vec2 b=floor(q/2.); return (4.*b2(a)+b2(b))/16.; }
+    void main(){
+      vec2 px=floor(vUv*res); vec2 uv=(px+.5)/res; vec2 o=1./res;
+      vec3 c=texture2D(tColor,uv).rgb;
+      float d=lin(texture2D(tDepth,uv).r);
+      float m=max(max(lin(texture2D(tDepth,uv+vec2(o.x,0.)).r),lin(texture2D(tDepth,uv-vec2(o.x,0.)).r)),
+                  max(lin(texture2D(tDepth,uv+vec2(0.,o.y)).r),lin(texture2D(tDepth,uv-vec2(0.,o.y)).r)));
+      float edge=step(.35+d*.035, m-d)*step(d,150.);
+      c=mix(c,c*.42,edge);
+      c+= (bayer4(px)-.5)*spread;
+      vec3 best=pal[0]; float bd=1e9;
+      for(int i=0;i<40;i++){ if(i>=palN) break; vec3 e=(c-pal[i])*vec3(.9,1.2,.75); float dd=dot(e,e); if(dd<bd){bd=dd;best=pal[i];} }
+      gl_FragColor=vec4(best,1.);
+    }`,
+  depthTest:false, depthWrite:false
+});
+postScene.add(new THREE.Mesh(quad, postMat));
+const blitMat = new THREE.MeshBasicMaterial({map:null, depthTest:false, depthWrite:false});
+blitScene.add(new THREE.Mesh(quad, blitMat));
+function setPalette(i){
+  palIdx=i; const p=PALS[i];
+  p.cols.forEach((h,k)=>palArr[k].copy(hex2v(h)));
+  postMat.uniforms.palN.value=p.cols.length; postMat.uniforms.spread.value=p.spread;
+  document.querySelectorAll('.pal button').forEach((b,k)=>b.setAttribute('aria-pressed', k===i));
+}
+function resize(){
+  W=innerWidth; H=innerHeight; renderer.setSize(W,H,false);
+  const w=Math.max(1,Math.floor(W/PIX)), h=Math.max(1,Math.floor(H/PIX));
+  if(rt){ rt.dispose(); rtQ.dispose(); }
+  rt=new THREE.WebGLRenderTarget(w,h,{minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter});
+  rt.depthTexture=new THREE.DepthTexture(w,h); rt.depthTexture.type=THREE.UnsignedIntType;
+  rtQ=new THREE.WebGLRenderTarget(w,h,{minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter,depthBuffer:false});
+  postMat.uniforms.tColor.value=rt.texture; postMat.uniforms.tDepth.value=rt.depthTexture; postMat.uniforms.res.value.set(w,h);
+  blitMat.map=rtQ.texture; blitMat.needsUpdate=true;
+  camera.aspect=W/H; camera.updateProjectionMatrix();
+  layout();
+}
+
+/* パレットの色見本ボタン */
+const palEl=document.querySelector('.pal');
+PALS.forEach((p,i)=>{
+  const b=document.createElement('button'); b.type='button'; b.setAttribute('aria-label',`パレット「${p.name}」`); b.title=p.name;
+  const pick=[...p.cols.filter((_,k)=>k%Math.max(1,Math.floor(p.cols.length/8))===0)].slice(0,8);
+  while(pick.length<8) pick.push(p.cols[pick.length%p.cols.length]);
+  b.innerHTML=pick.map(c=>`<i style="background:${c}"></i>`).join('');
+  b.addEventListener('click',()=>setPalette(i)); palEl.appendChild(b);
+});
+
+/* ---------- シーン ---------- */
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(SP?40:32, 1, .1, 200);
+postMat.uniforms.cn.value=camera.near; postMat.uniforms.cf.value=camera.far;
+scene.add(new THREE.HemisphereLight(0x7d8fe6, 0x1a1030, .48));
+const moon=new THREE.DirectionalLight(0xd6deff,.7); moon.position.set(-6,12,8); scene.add(moon);
+
+let seed=7; const rnd=()=>{ seed=(seed*16807)%2147483647; return (seed-1)/2147483646; };
+const M = (c,o={}) => new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:1,metalness:0},o));
+const MF = (c,o={}) => M(c,Object.assign({flatShading:true},o));
+const E = (c,i=1) => M(c,{emissive:c,emissiveIntensity:i});
+function mesh(geo,mat,x=0,y=0,z=0,parent){ const m=new THREE.Mesh(geo,mat); m.position.set(x,y,z); if(parent) parent.add(m); return m; }
+function jitter(geo,amt){
+  const p=geo.attributes.position;
+  for(let i=0;i<p.count;i++){ const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
+    const h=Math.sin(x*12.9898+y*78.233+z*37.719)*43758.5453; const n=h-Math.floor(h);
+    const h2=Math.sin(x*93.98+y*11.23+z*57.71)*24634.63; const n2=h2-Math.floor(h2);
+    p.setXYZ(i, x+(n-.5)*amt, y+(n2-.5)*amt*.6, z+((n+n2)/2-.5)*amt); }
+  geo.computeVertexNormals(); return geo;
+}
+const haloTex=(()=>{ const c=document.createElement('canvas'); c.width=c.height=64; const g=c.getContext('2d');
+  const r=g.createRadialGradient(32,32,0,32,32,32); r.addColorStop(0,'rgba(255,255,255,1)'); r.addColorStop(.25,'rgba(255,255,255,.55)'); r.addColorStop(1,'rgba(255,255,255,0)');
+  g.fillStyle=r; g.fillRect(0,0,64,64); return new THREE.CanvasTexture(c); })();
+function halo(color,size,parent,x,y,z,op=.75){ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:haloTex,color,transparent:true,opacity:op,blending:THREE.AdditiveBlending,depthWrite:false}));
+  s.scale.set(size,size,1); s.position.set(x,y,z); parent.add(s); return s; }
+
+function pine(parent,x,z,s=1,snow=false){
+  const g=new THREE.Group(); g.position.set(x,0,z); g.scale.setScalar(s); parent.add(g);
+  mesh(new THREE.CylinderGeometry(.06,.09,.4,5),M('#5e4126'),0,.2,0,g);
+  [[.42,.6,.55],[.33,.5,.9],[.22,.42,1.2]].forEach(([r,h,y])=>{ mesh(new THREE.ConeGeometry(r,h,7),M(snow?'#c8d4f0':'#1d4a2a'),0,y,0,g); });
+  return g;
+}
+function round(parent,x,z,s,c){ const g=new THREE.Group(); g.position.set(x,0,z); parent.add(g);
+  mesh(new THREE.CylinderGeometry(.05*s,.07*s,.5*s,5),M('#5e4126'),0,.25*s,0,g);
+  mesh(jitter(new THREE.IcosahedronGeometry(.38*s,1),.08),M(c),0,.62*s,0,g); return g; }
+
+function base(R, top, rim){
+  const g=new THREE.Group();
+  mesh(jitter(new THREE.CylinderGeometry(R,R*.96,.3,14,1),.1),M(top),0,0,0,g);
+  mesh(jitter(new THREE.CylinderGeometry(R*.97,R*.82,.55,14,1),.14),MF(rim||'#5e4126'),0,-.42,0,g);
+  const rock=jitter(new THREE.ConeGeometry(R*.84,R*1.55,11,4),.32); rock.rotateX(Math.PI);
+  mesh(rock,MF('#2b3a78'),0,-.7-R*.775,0,g);
+  // 草のふさ
+  const tuftG=new THREE.ConeGeometry(.07,.22,4);
+  const greens=['#2f6b2f','#4f8f2f','#7fb83a'];
+  for(let i=0;i<(SP?26:44);i++){ const a=rnd()*Math.PI*2, r=Math.sqrt(rnd())*R*.95;
+    mesh(tuftG,M(greens[i%3]),Math.cos(a)*r,.24,Math.sin(a)*r,g); }
+  // 縁の石
+  for(let i=0;i<7;i++){ const a=rnd()*Math.PI*2; mesh(jitter(new THREE.DodecahedronGeometry(.16+rnd()*.12,0),.04),MF('#4a4f63'),Math.cos(a)*R*.88,.2,Math.sin(a)*R*.88,g); }
+  return g;
+}
+
+/* ---------- 6つの島の中身 ---------- */
+function buildTower(g,I){ // AI・DX推進：水晶の塔
+  mesh(new THREE.CylinderGeometry(.85,1,.3,8),MF('#7d8299'),0,.3,0,g);
+  mesh(new THREE.CylinderGeometry(.52,.66,2.3,8),MF('#4a4f63'),0,1.6,0,g);
+  mesh(new THREE.CylinderGeometry(.72,.72,.16,8),MF('#7d8299'),0,2.8,0,g);
+  mesh(new THREE.ConeGeometry(.78,1.2,8),MF('#5b3fa0'),0,3.45,0,g);
+  const win=E('#3ac6c6',.75); [1.2,2.1].forEach(y=>{ mesh(new THREE.BoxGeometry(.18,.3,.08),win,0,y,.6,g); mesh(new THREE.BoxGeometry(.08,.3,.18),win,.6,y-.3,0,g); });
+  const cry=mesh(new THREE.OctahedronGeometry(.42,0),E('#3ac6c6',1.4),0,4.65,0,g); cry.scale.y=1.5;
+  halo(0x3ac6c6,3.2,g,0,4.65,0,.7);
+  const cm=E('#3ac6c6',.7);
+  [[-1.5,.6],[1.3,1.1],[1.6,-.7],[-1.1,-1.3],[.2,1.7]].forEach(([x,z],i)=>{ const c=mesh(new THREE.OctahedronGeometry(.22+i*.03,0),cm,x,.5,z,g); c.scale.y=2.2; c.rotation.z=(i-2)*.15; });
+  const L=new THREE.PointLight(0x5ff0ee,1.6,7,1.6); L.position.set(0,4.4,0); g.add(L);
+  pine(g,-1.7,-.3,.9); pine(g,1.0,-1.6,.8);
+  I.glow=[win,cm]; I.anim=t=>{ cry.rotation.y=t*.8; cry.position.y=4.65+Math.sin(t*1.6)*.12; };
+  I.fxCenter=[0,2.4,0];
+}
+function buildLighthouse(g,I){ // 集客・販促：灯台と屋台
+  const lh=new THREE.Group(); lh.position.set(-.9,0,-.5); g.add(lh);
+  const cols=['#e8e4ff','#d9413a'];
+  for(let k=0;k<5;k++){ const r0=.5-k*.04, r1=r0-.04; mesh(new THREE.CylinderGeometry(r1,r0,.55,10),M(cols[k%2]),0,.42+k*.55,0,lh); }
+  mesh(new THREE.CylinderGeometry(.48,.48,.1,10),MF('#2b3a78'),0,3.2,0,lh);
+  const lamp=E('#ffe58a',1.6); mesh(new THREE.CylinderGeometry(.26,.26,.42,8),lamp,0,3.46,0,lh);
+  mesh(new THREE.ConeGeometry(.36,.42,8),MF('#d9413a'),0,3.88,0,lh);
+  halo(0xffd66b,3.6,lh,0,3.46,0,.8);
+  const beam=new THREE.Mesh(new THREE.ConeGeometry(.45,3.0,10,1,true),new THREE.MeshBasicMaterial({color:0xffe58a,transparent:true,opacity:.14,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
+  beam.geometry.translate(0,-1.5,0); beam.rotation.z=Math.PI/2; const bp=new THREE.Group(); bp.position.y=3.46; bp.add(beam); lh.add(bp);
+  const L=new THREE.PointLight(0xffc860,1.7,8,1.5); L.position.set(-.9,3.4,-.5); g.add(L);
+  function stall(x,z,ry,cA,cB){ const s=new THREE.Group(); s.position.set(x,0,z); s.rotation.y=ry; g.add(s);
+    mesh(new THREE.BoxGeometry(1,.38,.5),MF('#8a6234'),0,.38,0,s);
+    [[-.45,-.22],[.45,-.22],[-.45,.22],[.45,.22]].forEach(([a,b])=>mesh(new THREE.BoxGeometry(.05,1.1,.05),M('#5e4126'),a,.75,b,s));
+    for(let k=0;k<5;k++){ const st=mesh(new THREE.BoxGeometry(.21,.05,.7),M(k%2?cA:cB),-.42+k*.21,1.32,.06,s); st.rotation.x=.32; }
+    ['#ff7b3a','#b6e05a','#d9413a','#ffe58a'].forEach((c,k)=>mesh(new THREE.IcosahedronGeometry(.08,0),M(c),-.3+k*.2,.62,.1,s));
+    const lan=E('#ffb347',1.4); mesh(new THREE.BoxGeometry(.1,.14,.1),lan,.4,1.05,.3,s); return lan; }
+  const l1=stall(.9,.75,-.4,'#e8e4ff','#d9413a'), l2=stall(1.3,-.65,-1.2,'#e8e4ff','#2e63e6');
+  round(g,-1.9,.8,.9,'#2f6b2f'); round(g,.2,-1.8,.8,'#4f8f2f');
+  I.glow=[lamp,l1,l2]; I.anim=t=>{ bp.rotation.y=t*.9; }; I.fxCenter=[0,1.4,0];
+}
+function buildWindmill(g,I){ // コスト削減：風車と発電所
+  const wm=new THREE.Group(); wm.position.set(-.7,0,-.3); g.add(wm);
+  mesh(new THREE.CylinderGeometry(.34,.62,2.4,8),MF('#c8d4f0'),0,1.35,0,wm);
+  mesh(new THREE.ConeGeometry(.5,.6,8),MF('#8a6234'),0,2.85,0,wm);
+  const dw=E('#ffb347',1.2); mesh(new THREE.BoxGeometry(.24,.36,.06),dw,0,.4,.6,wm);
+  const hub=new THREE.Group(); hub.position.set(0,2.55,.52); wm.add(hub);
+  mesh(new THREE.CylinderGeometry(.09,.09,.18,8),MF('#5e4126'),0,0,0,hub).rotation.x=Math.PI/2;
+  for(let k=0;k<4;k++){ const a=new THREE.Group(); a.rotation.z=k*Math.PI/2; hub.add(a);
+    mesh(new THREE.BoxGeometry(.06,1.35,.04),M('#5e4126'),0,.72,.04,a); mesh(new THREE.BoxGeometry(.3,1.0,.02),M('#e8e4ff'),.17,.82,.06,a); }
+  const ps=new THREE.Group(); ps.position.set(1,0,.55); ps.rotation.y=-.5; g.add(ps);
+  mesh(new THREE.BoxGeometry(1.0,.62,.7),MF('#3c4f99'),0,.46,0,ps);
+  mesh(new THREE.BoxGeometry(1.08,.08,.78),MF('#1f2a5a'),0,.8,0,ps);
+  mesh(new THREE.CylinderGeometry(.08,.1,.7,6),MF('#7d8299'),.3,1.1,-.15,ps);
+  const pw=E('#ffe58a',1.4); mesh(new THREE.BoxGeometry(.2,.16,.04),pw,-.2,.48,.36,ps); mesh(new THREE.BoxGeometry(.2,.16,.04),pw,.22,.48,.36,ps);
+  for(let k=0;k<3;k++){ const p=mesh(new THREE.BoxGeometry(.55,.04,.36),M('#2b3a78',{emissive:'#3c4f99',emissiveIntensity:.35}),-1.4+k*.62,.5,1.25,g); p.rotation.x=-.5; mesh(new THREE.BoxGeometry(.04,.3,.04),M('#4a4f63'),-1.4+k*.62,.3,1.3,g); }
+  const pole=new THREE.Group(); pole.position.set(1.6,0,-.9); g.add(pole);
+  mesh(new THREE.BoxGeometry(.06,1.6,.06),M('#5e4126'),0,.9,0,pole); mesh(new THREE.BoxGeometry(.6,.05,.05),M('#5e4126'),0,1.55,0,pole);
+  const pl=E('#ffe58a',1.6); mesh(new THREE.BoxGeometry(.1,.1,.1),pl,.25,1.62,0,pole);
+  halo(0xffd66b,1.6,pole,.25,1.62,0,.6);
+  for(let k=0;k<4;k++) mesh(new THREE.BoxGeometry(.9,.12,.12),M(k%2?'#b6e05a':'#e0c070'),.6,.25,-1.6+k*.0+0,g).position.set(-.2+k*.0,.25,-1.55+k*.28);
+  const L=new THREE.PointLight(0xffc860,1.1,6,1.6); L.position.set(1,1.2,1.2); g.add(L);
+  I.glow=[dw,pw,pl]; I.anim=t=>{ hub.rotation.z=-t*1.4; }; I.fxCenter=[0,1.5,0];
+}
+function buildOnsen(g,I){ // 社保・人事・福利厚生：温泉と家
+  const water=M('#7ef0e6',{emissive:'#3ac6c6',emissiveIntensity:.45});
+  mesh(new THREE.CylinderGeometry(.92,.92,.1,14),water,.55,.2,.55,g);
+  for(let k=0;k<10;k++){ const a=k/10*Math.PI*2; mesh(jitter(new THREE.DodecahedronGeometry(.17,0),.05),MF('#7d8299'),.55+Math.cos(a)*1.0,.24,.55+Math.sin(a)*1.0,g); }
+  const hs=new THREE.Group(); hs.position.set(-.85,0,-.6); hs.rotation.y=.5; g.add(hs);
+  mesh(new THREE.BoxGeometry(1.15,.7,.85),MF('#e0c070'),0,.5,0,hs);
+  mesh(new THREE.BoxGeometry(1.2,.12,.9),MF('#5e4126'),0,.14,0,hs);
+  const roof=mesh(new THREE.ConeGeometry(1.05,.7,4),MF('#2b3a78'),0,1.2,0,hs); roof.rotation.y=Math.PI/4; roof.scale.z=.8;
+  const sh=E('#ffb347',1.4); mesh(new THREE.BoxGeometry(.32,.42,.04),sh,0,.42,.44,hs); mesh(new THREE.BoxGeometry(.22,.2,.04),sh,.38,.6,.44,hs);
+  const lan=E('#ffb347',1.6); mesh(new THREE.CylinderGeometry(.1,.1,.2,6),lan,.05,.55,1.6,g); mesh(new THREE.BoxGeometry(.04,.4,.04),M('#5e4126'),.05,.25,1.6,g);
+  halo(0xffb347,1.6,g,.05,.55,1.6,.6);
+  // 桜
+  const tr=new THREE.Group(); tr.position.set(-1.3,0,.9); g.add(tr);
+  mesh(new THREE.CylinderGeometry(.09,.14,1.0,6),MF('#5e4126'),0,.5,0,tr);
+  [['#ff9ad5',0,1.25,0,.6],['#c06bd8',.35,1.05,.2,.42],['#ff9ad5',-.3,1.1,-.15,.45],['#ffd0ea',.05,1.55,.1,.38]].forEach(([c,x,y,z,r])=>mesh(jitter(new THREE.IcosahedronGeometry(r,1),.1),M(c),x,y,z,tr));
+  const L=new THREE.PointLight(0xffa860,1.3,6,1.6); L.position.set(-.5,1,.3); g.add(L);
+  I.glow=[sh,lan,water]; I.anim=()=>{}; I.fxCenter=[.55,.3,.55];
+}
+function buildHarbor(g,I){ // 人材・採用・外注：港と船
+  const sea=M('#3c4f99',{emissive:'#2b3a78',emissiveIntensity:.5});
+  mesh(new THREE.CylinderGeometry(1.15,1.15,.08,16),sea,.9,.19,.75,g);
+  for(let k=0;k<6;k++) mesh(new THREE.BoxGeometry(.26,.06,.5),MF('#8a6234'),-.1+k*.0,.27,0,g).position.set(-.15,.27,.1+k*.26*0);
+  const pier=new THREE.Group(); pier.position.set(-.1,0,.1); pier.rotation.y=-.6; g.add(pier);
+  for(let k=0;k<6;k++) mesh(new THREE.BoxGeometry(.5,.06,.24),MF(k%2?'#8a6234':'#b98d4a'),.0+k*.25,.3,0,pier);
+  for(let k=0;k<3;k++) mesh(new THREE.CylinderGeometry(.04,.04,.4,5),M('#5e4126'),.1+k*.6,.2,.16,pier);
+  const boat=new THREE.Group(); boat.position.set(1.15,.28,.95); boat.rotation.y=.7; g.add(boat);
+  const hull=mesh(new THREE.BoxGeometry(1.0,.26,.42),MF('#8e2340'),0,0,0,boat);
+  const bow=mesh(new THREE.ConeGeometry(.3,.4,4),MF('#8e2340'),.62,0,0,boat); bow.rotation.z=-Math.PI/2; bow.scale.set(1,1,.7);
+  mesh(new THREE.BoxGeometry(.9,.05,.36),MF('#b98d4a'),0,.14,0,boat);
+  mesh(new THREE.CylinderGeometry(.03,.03,1.3,5),M('#5e4126'),-.05,.8,0,boat);
+  const sail=new THREE.Shape(); sail.moveTo(0,0); sail.lineTo(.62,0); sail.lineTo(0,1.0); sail.lineTo(0,0);
+  mesh(new THREE.ShapeGeometry(sail),M('#e8e4ff',{side:THREE.DoubleSide}),-.02,.3,0,boat);
+  const wh=new THREE.Group(); wh.position.set(-1.0,0,-.6); wh.rotation.y=.4; g.add(wh);
+  mesh(new THREE.BoxGeometry(1.1,.75,.8),MF('#5b6fb8'),0,.52,0,wh);
+  const rf=mesh(new THREE.BoxGeometry(1.2,.1,.9),MF('#1f2a5a'),0,.95,0,wh);
+  const dr=E('#ffb347',1.3); mesh(new THREE.BoxGeometry(.36,.44,.04),dr,0,.4,.41,wh);
+  ['#d9413a','#4f8f2f','#e0c070','#2e63e6'].forEach((c,k)=>mesh(new THREE.BoxGeometry(.3,.3,.3),MF(c),.3+(k%2)*.34,.32+Math.floor(k/2)*.3,-1.35+(k%2)*.1,g));
+  const lt=E('#ffe58a',1.6); mesh(new THREE.BoxGeometry(.04,1.2,.04),M('#4a4f63'),.0,.7,1.2,g); mesh(new THREE.BoxGeometry(.14,.14,.14),lt,.0,1.32,1.2,g);
+  halo(0xffd66b,1.6,g,0,1.32,1.2,.6);
+  pine(g,-1.8,.6,.8); pine(g,.6,-1.8,.75);
+  const L=new THREE.PointLight(0xffc860,1.1,6,1.6); L.position.set(.2,1.4,.9); g.add(L);
+  I.glow=[dr,lt,sea]; I.anim=t=>{ boat.position.y=.28+Math.sin(t*1.7)*.05; boat.rotation.x=Math.sin(t*1.3)*.06; }; I.fxCenter=[.9,.25,.75];
+}
+function buildCastle(g,I){ // 資金・事業承継・業務効率化：金庫のある城
+  const st='#7d8299';
+  mesh(new THREE.BoxGeometry(1.25,1.4,1.1),MF(st),0,.85,-.35,g);
+  for(let k=0;k<5;k++){ mesh(new THREE.BoxGeometry(.16,.18,.16),MF(st),-.5+k*.25,1.64,.17,g); mesh(new THREE.BoxGeometry(.16,.18,.16),MF(st),-.5+k*.25,1.64,-.87,g); }
+  mesh(new THREE.BoxGeometry(.7,.55,.6),MF('#4a4f63'),0,1.9,-.35,g);
+  mesh(new THREE.ConeGeometry(.55,.7,4),MF('#2e63e6'),0,2.5,-.35,g).rotation.y=Math.PI/4;
+  [[-.75,.25],[.75,.25],[-.75,-.95],[.75,-.95]].forEach(([x,z])=>{ mesh(new THREE.CylinderGeometry(.27,.3,1.7,8),MF('#4a4f63'),x,.95,z,g);
+    mesh(new THREE.ConeGeometry(.36,.62,8),MF('#3c4f99'),x,2.1,z,g); mesh(new THREE.BoxGeometry(.2,.12,.02),M('#ffe58a'),x+.1,2.55,z,g); mesh(new THREE.BoxGeometry(.02,.3,.02),M('#4a4f63'),x,2.5,z,g); });
+  const gate=E('#ffb347',1.3); mesh(new THREE.BoxGeometry(.38,.55,.04),gate,0,.45,.21,g);
+  // 金庫と金貨
+  const vault=new THREE.Group(); vault.position.set(.9,0,1.0); vault.rotation.y=-.5; g.add(vault);
+  mesh(new THREE.BoxGeometry(.62,.55,.5),MF('#2b3a78'),0,.48,0,vault);
+  const gold=E('#ffe58a',.55); mesh(new THREE.BoxGeometry(.66,.06,.54),gold,0,.75,0,vault); mesh(new THREE.BoxGeometry(.66,.06,.54),gold,0,.22,0,vault);
+  mesh(new THREE.CylinderGeometry(.11,.11,.04,10),gold,0,.5,.26,vault).rotation.x=Math.PI/2;
+  const coinG=new THREE.CylinderGeometry(.11,.11,.04,8);
+  for(let k=0;k<9;k++) mesh(coinG,gold,-.55+(k%3)*.16+rnd()*.05,.22+Math.floor(k/3)*.045,.75+rnd()*.15,g).rotation.z=rnd()*.4;
+  halo(0xffd66b,2.2,g,.6,.6,1.1,.55);
+  round(g,-1.7,.9,.85,'#2f6b2f'); pine(g,1.5,-1.2,.85);
+  const L=new THREE.PointLight(0xffc860,1.3,6,1.6); L.position.set(.5,1.2,1.2); g.add(L);
+  I.glow=[gate,gold]; I.anim=()=>{}; I.fxCenter=[.7,.6,1];
+}
+
+/* ---------- 島ごとの粒の演出 ---------- */
+function fx(type,R,n,center){
+  const pos=new Float32Array(n*3), col=new Float32Array(n*3), ph=[];
+  for(let i=0;i<n;i++) ph.push([rnd(),rnd(),rnd(),rnd()]);
+  const geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.BufferAttribute(pos,3)); geo.setAttribute('color',new THREE.BufferAttribute(col,3));
+  const pts=new THREE.Points(geo,new THREE.PointsMaterial({size:type==='firefly'||type==='coin'?2:1,sizeAttenuation:false,vertexColors:true}));
+  const C={sparkle:[.5,1,.95],firefly:[1,.88,.4],wind:[.8,1,.6],steam:[.95,.97,1],water:[.75,.95,1],coin:[1,.85,.35]}[type];
+  const [cx,cy,cz]=center;
+  pts.update=t=>{
+    for(let i=0;i<n;i++){ const [a,b,c,d]=ph[i]; let x,y,z,k;
+      if(type==='sparkle'){ const ang=a*6.28+t*(.25+b*.3), r=.8+b*R*.75; x=Math.cos(ang)*r; z=Math.sin(ang)*r; y=.4+((c*5+t*.35)%5); k=.4+.6*Math.max(0,Math.sin(t*3+d*20)); }
+      else if(type==='firefly'){ const ang=a*6.28, r=Math.sqrt(b)*R*1.05; x=Math.cos(ang)*r+Math.sin(t*.7+d*9)*.35; z=Math.sin(ang)*r+Math.cos(t*.6+c*9)*.35; y=.5+c*2.4+Math.sin(t*.9+a*7)*.25; k=Math.max(0,Math.sin(t*1.6+d*30)); }
+      else if(type==='wind'){ const sp=.6+a*.8; x=((b*2*R+t*sp)%(2*R))-R; z=(c-.5)*2*R*.9; y=.6+d*2.6+Math.sin(t*2+a*9)*.2; k=.55+.45*Math.sin(t*4+a*20); }
+      else if(type==='steam'){ const life=(t*.35+a)%1; x=cx+(b-.5)*1.4*(.4+life); z=cz+(c-.5)*1.4*(.4+life); y=cy+life*2.6; k=(1-life)*.9; }
+      else if(type==='water'){ const ang=a*6.28, r=Math.sqrt(b)*1.1; x=cx+Math.cos(ang)*r; z=cz+Math.sin(ang)*r; y=cy+.04; k=Math.max(0,Math.sin(t*2.4+d*40))**3; }
+      else { const life=(t*.3+a)%1, ang=b*6.28+life*4; x=cx+Math.cos(ang)*(.3+life*.6); z=cz+Math.sin(ang)*(.3+life*.6); y=cy+life*2.4; k=(1-life)*(.5+.5*Math.sin(t*6+d*30)); }
+      pos[i*3]=x; pos[i*3+1]=y; pos[i*3+2]=z; col[i*3]=C[0]*k; col[i*3+1]=C[1]*k; col[i*3+2]=C[2]*k; }
+    geo.attributes.position.needsUpdate=true; geo.attributes.color.needsUpdate=true;
+  };
+  return pts;
+}
+
+
+
+/* ---------- 道具 ---------- */
+function h32(str){ let h=2166136261; for(let i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=Math.imul(h,16777619); } return h>>>0; }
+function rngOf(str){ let a=h32(str)||1; return ()=>{ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+const pick=(r,arr)=>arr[Math.floor(r()*arr.length)%arr.length];
+const matCache={};
+const MC=(c,emi=0)=>{ const k=c+'|'+emi; return matCache[k]||(matCache[k]= emi? M(c,{emissive:c,emissiveIntensity:emi}) : M(c)); };
+const MCF=c=>{ const k=c+'|f'; return matCache[k]||(matCache[k]=MF(c)); };
+const geoCache={}; const G=(k,fn)=>geoCache[k]||(geoCache[k]=fn());
+
+/* ---------- 地区の見た目（ジャンルごとの部品と色） ---------- */
+const THEMES={
+  ai:  {land:buildTower,      parts:['lab','tower','house','lab'],        roofs:['#5b3fa0','#7a4fc2','#3c4f99','#2b3a78'], walls:['#c8d4f0','#8da0d8','#e8e4ff'], win:'#7ef0e6', fx:'sparkle', top:'#3f7f3a'},
+  mk:  {land:buildLighthouse, parts:['shop','stall','house','shop'],      roofs:['#d9413a','#ff7b3a','#e0c070','#8e2340'], walls:['#e0c070','#f2e6cc','#c8d4f0'], win:'#ffe58a', fx:'firefly', top:'#5f9a3a'},
+  cost:{land:buildWindmill,   parts:['factory','warehouse','house'],      roofs:['#4a4f63','#3c4f99','#7d8299','#8a6234'], walls:['#b98d4a','#7d8299','#c8d4f0'], win:'#ffe58a', fx:'wind', top:'#6aa83a'},
+  hr:  {land:buildOnsen,      parts:['ryokan','bath','house'],            roofs:['#2b3a78','#1f2a5a','#5e4126','#8e2340'], walls:['#e0c070','#f2e6cc'], win:'#ffb347', fx:'steam', top:'#4f8f2f'},
+  ppl: {land:buildHarbor,     parts:['warehouse','house','shop'],         roofs:['#3ac6c6','#2e63e6','#5b6fb8','#d9413a'], walls:['#c8d4f0','#e0c070'], win:'#ffe58a', fx:'water', top:'#4f8f2f'},
+  fund:{land:buildCastle,     parts:['mansion','tower','house','mansion'],roofs:['#2e63e6','#3c4f99','#1f2a5a'], walls:['#7d8299','#c8d4f0','#e0c070'], win:'#ffd66b', fx:'coin', top:'#3f7f3a'},
+  _:   {land:buildObelisk,    parts:['house','tower','shop'],             roofs:['#c06bd8','#3ac6c6','#ff9ad5','#7a4fc2'], walls:['#c8d4f0','#e8e4ff'], win:'#ffe58a', fx:'firefly', top:'#4f8f2f'},
+};
+function buildObelisk(g,I){ // 新しい地区の目印：光る石柱と東屋
+  mesh(new THREE.CylinderGeometry(.9,1.1,.3,8),MF('#7d8299'),0,.3,0,g);
+  const ob=mesh(new THREE.CylinderGeometry(.2,.42,2.8,4),MF('#c8d4f0'),0,1.85,0,g); ob.rotation.y=Math.PI/4;
+  const gem=E('#c06bd8',1.3); const c=mesh(new THREE.OctahedronGeometry(.32,0),gem,0,3.6,0,g);
+  halo(0xc06bd8,2.6,g,0,3.6,0,.6);
+  const L=new THREE.PointLight(0xd08aff,1.2,6,1.6); L.position.set(0,3.4,0); g.add(L);
+  I.glow=[gem]; I.anim=t=>{ c.rotation.y=t; c.position.y=3.6+Math.sin(t*1.5)*.1; }; I.fxCenter=[0,1.6,0];
+}
+
+/* ---------- 建物の部品 ---------- */
+function windows(g,mat,w,h,d,n,y0){
+  for(let i=0;i<n;i++){ const x=(n===1?0:(-w/2+.22+i*(w-.44)/(n-1))); mesh(G('win',()=>new THREE.BoxGeometry(.14,.17,.03)),mat,x,y0,d/2+.01,g); }
+}
+function roofPyr(g,c,w,d,y,h){ const r=mesh(new THREE.ConeGeometry(Math.max(w,d)*.76,h,4),MCF(c),0,y+h/2,0,g); r.rotation.y=Math.PI/4; r.scale.z=d/w; return r; }
+function makeBuilding(b,T){
+  const r=rngOf(b.id), g=new THREE.Group();
+  const type=b.building||pick(r,T.parts);
+  const W=.88+r()*.26, D=.82+r()*.26, H=.55+r()*.75, wall=pick(r,T.walls), roof=pick(r,T.roofs), win=MC(T.win,1.1), y0=.15;
+  const box=(w,h,d,c,x=0,y=0,z=0)=>mesh(new THREE.BoxGeometry(w,h,d),MCF(c),x,y,z,g);
+  let top=H;
+  if(type==='tower'){ const hh=H*1.6+.4; mesh(new THREE.CylinderGeometry(.38,.46,hh,8),MCF(wall),0,y0+hh/2,0,g);
+    mesh(new THREE.ConeGeometry(.52,.6,8),MCF(roof),0,y0+hh+.3,0,g); windows(g,win,.5,0,.76,1,y0+hh*.62); windows(g,win,.5,0,.76,1,y0+hh*.3); top=hh+.6; }
+  else if(type==='lab'){ box(W,H*.8,D,wall,0,y0+H*.4,0); const dm=mesh(new THREE.SphereGeometry(.42,8,5,0,Math.PI*2,0,Math.PI/2),MCF(roof),0,y0+H*.8,0,g);
+    mesh(new THREE.CylinderGeometry(.02,.02,.5,4),MC('#7d8299'),.3,y0+H*.8+.35,-.2,g); mesh(G('ant',()=>new THREE.BoxGeometry(.08,.08,.08)),win,.3,y0+H*.8+.62,-.2,g);
+    windows(g,win,W,0,D,2,y0+H*.45); top=H*.8+.6; }
+  else if(type==='shop'){ const hh=H*.85+.1; box(W,hh,D,wall,0,y0+hh/2,0); box(W+.06,.07,D+.06,roof,0,y0+hh+.035,0);
+    for(let k=0;k<3;k++){ const s=mesh(new THREE.BoxGeometry(W/3,.04,.36),MC(k%2?'#e8e4ff':roof),-W/3+k*W/3,y0+hh*.72,D/2+.14,g); s.rotation.x=.45; }
+    mesh(new THREE.BoxGeometry(W*.6,hh*.32,.03),MC(T.win,.7),0,y0+hh*.3,D/2+.01,g); top=hh+.1; }
+  else if(type==='stall'){ box(W,.34,D*.6,'#8a6234',0,y0+.17,0);
+    [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,c])=>mesh(G('post',()=>new THREE.BoxGeometry(.05,.95,.05)),MC('#5e4126'),a*W*.45,y0+.47,c*D*.32,g));
+    for(let k=0;k<4;k++){ const s=mesh(new THREE.BoxGeometry(W/4,.04,D*.8),MC(k%2?'#e8e4ff':roof),-W*3/8+k*W/4,y0+1.0,0,g); s.rotation.x=.15; }
+    ['#ff7b3a','#b6e05a','#d9413a'].forEach((c,k)=>mesh(G('fruit',()=>new THREE.IcosahedronGeometry(.07,0)),MC(c),-.25+k*.25,y0+.4,0,g));
+    mesh(G('lan',()=>new THREE.BoxGeometry(.09,.12,.09)),MC('#ffb347',1.3),W*.4,y0+.85,D*.3,g); top=1.05; }
+  else if(type==='factory'){ const hh=H*.75+.2; box(W*1.05,hh,D,wall,0,y0+hh/2,0);
+    for(let k=0;k<2;k++){ const p=mesh(new THREE.CylinderGeometry(.24,.24,D,3),MCF(roof),-W*.25+k*W*.5,y0+hh+.1,0,g); p.rotation.x=Math.PI/2; p.rotation.y=0; p.rotation.z=Math.PI/2*0; p.scale.set(1,1,.8); }
+    mesh(new THREE.CylinderGeometry(.08,.1,hh+.8,6),MCF('#7d8299'),W*.38,y0+(hh+.8)/2,-D*.3,g);
+    windows(g,win,W,0,D,3,y0+hh*.5); top=hh+.8; }
+  else if(type==='warehouse'){ const hh=H*.6+.2; box(W*1.1,hh,D*1.05,wall,0,y0+hh/2,0); box(W*1.16,.08,D*1.12,roof,0,y0+hh+.04,0);
+    mesh(new THREE.BoxGeometry(W*.45,hh*.6,.03),MC('#3c4f99',.25),0,y0+hh*.3,D*.53,g); top=hh+.1; }
+  else if(type==='ryokan'){ const hh=H*.55+.2; box(W*1.05,hh,D,wall,0,y0+hh/2,0); const rr=roofPyr(g,roof,W*1.15,D*1.1,y0+hh,.42);
+    windows(g,win,W,0,D,2,y0+hh*.5); mesh(G('chou',()=>new THREE.CylinderGeometry(.07,.07,.16,6)),MC('#d9413a',1.1),W*.42,y0+hh*.55,D/2+.08,g); top=hh+.42; }
+  else if(type==='bath'){ const hh=H*.7+.2; box(W,hh,D,wall,0,y0+hh/2,0); roofPyr(g,roof,W,D,y0+hh,.5);
+    mesh(new THREE.CylinderGeometry(.07,.08,hh+.9,6),MCF('#7d8299'),-W*.3,y0+(hh+.9)/2,-D*.25,g); windows(g,win,W,0,D,1,y0+hh*.45); top=hh+.9; }
+  else if(type==='mansion'){ const hh=H*.9+.35; box(W*1.05,hh,D,wall,0,y0+hh/2,0); roofPyr(g,roof,W*1.05,D,y0+hh,.55);
+    mesh(new THREE.BoxGeometry(W*1.08,.05,D*1.03),MC('#ffe58a',.35),0,y0+hh-.03,0,g);
+    [-1,1].forEach(a=>mesh(G('col',()=>new THREE.CylinderGeometry(.04,.04,hh*.7,6)),MC('#e8e4ff'),a*W*.25,y0+hh*.35,D/2+.08,g));
+    windows(g,win,W,0,D,2,y0+hh*.62); top=hh+.55; }
+  else { // house
+    box(W,H,D,wall,0,y0+H/2,0); const rh=.45+r()*.3; roofPyr(g,roof,W,D,y0+H,rh);
+    mesh(new THREE.BoxGeometry(.2,.32,.03),MC('#5e4126'),W*.22*(r()<.5?-1:1),y0+.16,D/2+.01,g);
+    windows(g,win,W,0,D,r()<.5?1:2,y0+H*.62); top=H+rh; }
+  return {g,top:top+y0,type};
+}
+
+/* ---------- 地面（島） ---------- */
+const tuftGeo=new THREE.ConeGeometry(.07,.22,4), tuftMat=M('#ffffff');
+function ground(R,top,avoid){
+  const g=new THREE.Group(), seg=Math.max(14,Math.round(R*3.2));
+  mesh(jitter(new THREE.CylinderGeometry(R,R*.97,.3,seg,1),.1),M(top),0,0,0,g);
+  mesh(jitter(new THREE.CylinderGeometry(R*.97,R*.84,.55,seg,1),.14),MF('#5e4126'),0,-.42,0,g);
+  const ch=Math.min(R*1.35,8.5), rock=jitter(new THREE.ConeGeometry(R*.86,ch,seg,4),.35); rock.rotateX(Math.PI);
+  mesh(rock,MF('#2b3a78'),0,-.7-ch/2,0,g);
+  const n=Math.min(SP?120:320, Math.round(R*R*(SP?2.2:5))), im=new THREE.InstancedMesh(tuftGeo,tuftMat,n), mtx=new THREE.Matrix4(), col=new THREE.Color();
+  const greens=['#2f6b2f','#4f8f2f','#7fb83a']; let k=0, tries=0;
+  while(k<n && tries<n*6){ tries++; const a=rnd()*Math.PI*2, rr=Math.sqrt(rnd())*R*.95, x=Math.cos(a)*rr, z=Math.sin(a)*rr; if(avoid && avoid(x,z)) continue;
+    mtx.makeTranslation(x,.24,z); im.setMatrixAt(k,mtx); im.setColorAt(k,col.set(greens[k%3])); k++; }
+  im.count=k; g.add(im);
+  for(let i=0;i<Math.round(R*2.2);i++){ const a=rnd()*Math.PI*2; mesh(jitter(new THREE.DodecahedronGeometry(.16+rnd()*.14,0),.04),MF('#4a4f63'),Math.cos(a)*R*.92,.2,Math.sin(a)*R*.92,g); }
+  return g;
+}
+
+/* ---------- 区画の割り当て（地区の中心から渦巻き状） ---------- */
+const CELL=1.55, CW=1.45, RW=.62, BW=RW+2*CW;
+const C=i=>{ const k=Math.floor(i/3), m=i-3*k; return k*BW+(m===0?0:RW/2+CW*(m-.5)); };
+const SZ=i=>(((i%3)+3)%3===0?RW:CW);
+const isRoad=(x,z)=>x%3===0||z%3===0;
+const isLand=(x,z)=>Math.max(Math.abs(x),Math.abs(z))<=1;
+function cellsFor(n){
+  const c=[]; const lim=Math.ceil(Math.sqrt(n*2.6))+4;
+  for(let x=-lim;x<=lim;x++)for(let z=-lim;z<=lim;z++){ if(isLand(x,z)||isRoad(x,z)) continue; c.push([x,z,Math.hypot(C(x),C(z)),Math.atan2(C(z),C(x))]); }
+  c.sort((a,b)=>(Math.round(a[2]*1.3)-Math.round(b[2]*1.3))||(a[3]-b[3]));
+  return c.slice(0,n);
+}
+
+/* ---------- 街を組み立てる ---------- */
+const city=new THREE.Group(); scene.add(city);
+const PLAZA_R=5.2;
+const DS=SHELVES.map((sh,i)=>{
+  const T=THEMES[sh.id]||THEMES._, cells=cellsFor(sh.books.length);
+  const maxd=cells.reduce((m,c)=>Math.max(m,c[2]),2);
+  const R=Math.max(4.4,maxd+CW*.95+.3);
+  return {sh,T,cells,R,idx:i,weight:2*R+3.4};
+});
+// 地区を広場のまわりに並べる（大きい地区ほど弧を広く取り、重ならないまで外へ押し出す）
+(function(){
+  const tot=DS.reduce((a,d)=>a+d.weight,0); let acc=0;
+  DS.forEach(d=>{ d.ang=-Math.PI*.62+(acc+d.weight/2)/tot*Math.PI*2; acc+=d.weight; d.dist=PLAZA_R+3.0+d.R; });
+  for(let it=0;it<200;it++){ let moved=false;
+    DS.forEach(d=>{ d.cx=Math.cos(d.ang)*d.dist; d.cz=Math.sin(d.ang)*d.dist; });
+    for(let i=0;i<DS.length;i++) for(let j=i+1;j<DS.length;j++){ const a=DS[i],b=DS[j];
+      if(Math.hypot(a.cx-b.cx,a.cz-b.cz)<a.R+b.R+2.4){ a.dist+=.25; b.dist+=.25; moved=true; } }
+    if(!moved) break; }
+  DS.forEach(d=>{ d.cx=Math.cos(d.ang)*d.dist; d.cz=Math.sin(d.ang)*d.dist; });
+})();
+const cityR=DS.reduce((m,d)=>Math.max(m,d.dist+d.R),PLAZA_R);
+document.getElementById('sub').textContent=`${DS.length}分野・${LIST.length}サービス`;
+
+// 広場
+const plaza=new THREE.Group(); city.add(plaza);
+plaza.add(ground(PLAZA_R,'#4f8f2f'));
+mesh(new THREE.CylinderGeometry(PLAZA_R*.78,PLAZA_R*.78,.06,24),MF('#7d8299'),0,.17,0,plaza);
+mesh(new THREE.CylinderGeometry(PLAZA_R*.5,PLAZA_R*.5,.07,20),MF('#8da0d8'),0,.18,0,plaza);
+(function(){ // 時計塔・噴水・旗
+  const ct=new THREE.Group(); ct.position.set(0,0,-.9); plaza.add(ct);
+  mesh(new THREE.BoxGeometry(1.0,.4,1.0),MF('#7d8299'),0,.4,0,ct);
+  mesh(new THREE.BoxGeometry(.8,2.6,.8),MF('#c8d4f0'),0,1.9,0,ct);
+  mesh(new THREE.BoxGeometry(.95,.7,.95),MF('#1A2A6C'),0,3.5,0,ct);
+  const face=MC('#ffe58a',1.2); [[0,.48],[.48,0],[0,-.48],[-.48,0]].forEach(([x,z])=>{ const f=mesh(G('clock',()=>new THREE.CylinderGeometry(.26,.26,.03,12)),face,x,3.5,z,ct); f.rotation.x=z?Math.PI/2:0; f.rotation.z=x?Math.PI/2:0; });
+  const rf=mesh(new THREE.ConeGeometry(.78,1.0,4),MF('#2E63E6'),0,4.35,0,ct); rf.rotation.y=Math.PI/4;
+  mesh(new THREE.CylinderGeometry(.03,.03,.6,4),MC('#ffe58a',.6),0,5.1,0,ct);
+  halo(0xffe58a,2.6,ct,0,3.5,0,.5);
+  const L=new THREE.PointLight(0xffd88a,1.3,9,1.6); L.position.set(0,3.4,1); plaza.add(L);
+  const fo=new THREE.Group(); fo.position.set(0,0,1.9); plaza.add(fo);
+  mesh(new THREE.CylinderGeometry(1.05,1.15,.3,12),MF('#c8d4f0'),0,.33,0,fo);
+  mesh(new THREE.CylinderGeometry(.92,.92,.05,12),M('#7ef0e6',{emissive:'#3ac6c6',emissiveIntensity:.5}),0,.47,0,fo);
+  mesh(new THREE.CylinderGeometry(.1,.14,.7,8),MF('#c8d4f0'),0,.8,0,fo);
+  mesh(new THREE.CylinderGeometry(.42,.2,.14,10),MF('#c8d4f0'),0,1.16,0,fo);
+  plaza.userData.fountain=fx('steam',1,SP?16:30,[0,1.2,1.9]); plaza.add(plaza.userData.fountain);
+  plaza.userData.flags=[];
+  for(let k=0;k<6;k++){ const a=k/6*Math.PI*2+.3, x=Math.cos(a)*PLAZA_R*.86, z=Math.sin(a)*PLAZA_R*.86;
+    mesh(G('fpole',()=>new THREE.CylinderGeometry(.03,.03,1.9,4)),MC('#e8e4ff'),x,1.1,z,plaza);
+    const fl=new THREE.Group(); fl.position.set(x,1.85,z); plaza.add(fl);
+    mesh(G('flag',()=>new THREE.BoxGeometry(.6,.36,.02)),MC(k%2?'#2E63E6':'#1A2A6C',.25),.3,0,0,fl); plaza.userData.flags.push(fl); }
+  for(let k=0;k<4;k++){ const a=k/4*Math.PI*2+Math.PI/4; round(plaza,Math.cos(a)*PLAZA_R*.62,Math.sin(a)*PLAZA_R*.62,.75,'#2f6b2f'); }
+})();
+
+// 地区
+const plankGeo=new THREE.BoxGeometry(.3,.07,1.0), plankMat=MF('#8a6234');
+const allPlanks=[];
+const BLD=[], newOnes=[]; const NOW=Date.now();
+const markGeoA=new THREE.BoxGeometry(.2,.55,.2), markGeoB=new THREE.BoxGeometry(.2,.2,.2), markMat=E('#ffd66b',1.3);
+DS.forEach(d=>{
+  const T=d.T, grp=new THREE.Group(); grp.position.set(d.cx,0,d.cz); city.add(grp); d.g=grp;
+  const bpos=d.cells.map(c=>[C(c[0]),C(c[1])]);
+  const onRoad=v=>{ const k=Math.round(v/BW); return Math.abs(v-k*BW)<RW/2+.05; };
+  grp.add(ground(d.R,T.top,(x,z)=>bpos.some(([a,b])=>Math.abs(a-x)<.75&&Math.abs(b-z)<.75)||((onRoad(x)||onRoad(z))&&Math.max(Math.abs(x),Math.abs(z))>CW*1.6&&Math.hypot(x,z)<d.R-.6)));
+  // 道
+  const roads=[]; const lim=Math.ceil(d.R/CELL)+1;
+  for(let x=-lim;x<=lim;x++)for(let z=-lim;z<=lim;z++){ if(!isRoad(x,z)||isLand(x,z)) continue; if(Math.hypot(C(x),C(z))>d.R-.7) continue; roads.push([x,z]); }
+  const rim=new THREE.InstancedMesh(G('road',()=>new THREE.BoxGeometry(1,.05,1)),MF('#8a6234'),Math.max(1,roads.length)), m4=new THREE.Matrix4(), sv=new THREE.Vector3(), qv=new THREE.Quaternion(), pv=new THREE.Vector3();
+  roads.forEach(([x,z],k)=>{ m4.compose(pv.set(C(x),.17,C(z)),qv,sv.set(SZ(x)+.02,1,SZ(z)+.02)); rim.setMatrixAt(k,m4); }); rim.count=roads.length; grp.add(rim);
+  // 街灯（交差点）
+  roads.filter(([x,z])=>x%3===0&&z%3===0&&(x||z)).slice(0,10).forEach(([x,z])=>{
+    mesh(G('lp',()=>new THREE.BoxGeometry(.05,.8,.05)),MC('#4a4f63'),C(x)+RW*.5,.55,C(z)+RW*.5,grp);
+    mesh(G('lpl',()=>new THREE.BoxGeometry(.11,.11,.11)),MC('#ffe58a',1.5),C(x)+RW*.5,.98,C(z)+RW*.5,grp); });
+  // 目印の建物
+  const lg=new THREE.Group(); lg.scale.setScalar(.8); grp.add(lg); const I={}; T.land(lg,I); d.I=I;
+  d.fx=fx(T.fx,Math.min(d.R*.8,4),SP?24:48,I.fxCenter.map(v=>v*.8)); grp.add(d.fx);
+  // サービスの建物
+  d.sh.books.forEach((b,k)=>{
+    const [cx,cz]=d.cells[k], B=makeBuilding(b,T);
+    B.g.position.set(C(cx),0,C(cz));
+    const face=isRoad(cx,cz+1)?0:isRoad(cx+1,cz)?Math.PI/2:isRoad(cx,cz-1)?Math.PI:-Math.PI/2; B.g.rotation.y=face;
+    grp.add(B.g);
+    const hit=new THREE.Mesh(G('hit',()=>new THREE.BoxGeometry(1.3,1,1.3)),new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false}));
+    hit.scale.y=B.top+.2; hit.position.set(C(cx),(B.top+.2)/2,C(cz)); grp.add(hit);
+    const mk=new THREE.Group(); mk.position.set(C(cx),B.top+.9,C(cz)); mk.visible=false; grp.add(mk);
+    mesh(markGeoA,markMat,0,.2,0,mk); mesh(markGeoB,markMat,0,-.3,0,mk); halo(0xffd66b,1.8,mk,0,-.4,0,.55);
+    const o={b,d,g:B.g,top:B.top,hit,mk,cell:[cx,cz],lift:0,baseY:0};
+    hit.userData.o=o; BLD.push(o); b.o=o;
+    if(b.added){ const age=(NOW-Date.parse(b.added))/864e5; if(age>=0 && age<=30){ o.isNew=true; newOnes.push(o);
+      const fp=mesh(G('nfp',()=>new THREE.CylinderGeometry(.025,.025,1.1,4)),MC('#e8e4ff'),.45,B.top+.4,.45,B.g);
+      mesh(G('nfl',()=>new THREE.BoxGeometry(.4,.24,.02)),MC('#d9413a',.6),.65,B.top+.82,.45,B.g);
+      // 足場
+      const sc=new THREE.Group(); B.g.add(sc); o.scaf=sc; const sh=B.top+.2;
+      [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,c])=>mesh(G('sp'+sh.toFixed(1),()=>new THREE.BoxGeometry(.04,sh,.04)),MC('#b98d4a'),a*.62,sh/2,c*.62,sc));
+      for(let y=.4;y<sh;y+=.45){ [[0,.62,1.24,.04],[0,-.62,1.24,.04]].forEach(([x,z,w,dd])=>mesh(new THREE.BoxGeometry(w,.04,dd),MC('#b98d4a'),x,y,z,sc));
+        [[.62,0],[-.62,0]].forEach(([x,z])=>mesh(new THREE.BoxGeometry(.04,.04,1.24),MC('#b98d4a'),x,y,z,sc)); }
+    } }
+  });
+  // 広場への橋
+  const dir=new THREE.Vector2(d.cx,d.cz).normalize(), A=dir.clone().multiplyScalar(PLAZA_R-.5), Bp=new THREE.Vector2(d.cx,d.cz).sub(dir.clone().multiplyScalar(d.R-.5));
+  d.bridge=[A,Bp]; const L=A.distanceTo(Bp), n=Math.max(1,Math.ceil(L/.34)), ang=Math.atan2(dir.y,dir.x);
+  for(let k=0;k<n;k++){ const t=(k+.5)/n; allPlanks.push([A.x+(Bp.x-A.x)*t,A.y+(Bp.y-A.y)*t,ang,k%2]); }
+  [-.5,.5].forEach(o2=>{ const rail=mesh(new THREE.BoxGeometry(L,.05,.05),MC('#5e4126'),(A.x+Bp.x)/2-dir.y*o2,.5,(A.y+Bp.y)/2+dir.x*o2,city); rail.rotation.y=-ang; });
+  [[A,1],[Bp,1]].forEach(([p])=>[-.5,.5].forEach(o2=>{ mesh(G('bpost',()=>new THREE.BoxGeometry(.08,.6,.08)),MC('#5e4126'),p.x-dir.y*o2,.4,p.y+dir.x*o2,city); }));
+  mesh(G('blamp',()=>new THREE.BoxGeometry(.12,.12,.12)),MC('#ffe58a',1.5),Bp.x-dir.y*.5,.76,Bp.y+dir.x*.5,city);
+  // 港町のまわりには小舟
+  d.boats=[];
+  if(d.sh.id==='ppl'){ for(let k=0;k<3;k++){ const bt=new THREE.Group(); city.add(bt);
+    mesh(G('bh',()=>new THREE.BoxGeometry(.7,.18,.28)),MCF('#8e2340'),0,0,0,bt); mesh(G('bm',()=>new THREE.CylinderGeometry(.02,.02,.7,4)),MC('#5e4126'),0,.4,0,bt);
+    const sl=new THREE.Shape(); sl.moveTo(0,0); sl.lineTo(.4,0); sl.lineTo(0,.6); mesh(G('bs',()=>new THREE.ShapeGeometry(sl)),M('#e8e4ff',{side:THREE.DoubleSide}),0,.12,0,bt);
+    bt.userData.p=k/3*Math.PI*2; d.boats.push(bt); } }
+});
+(function(){ const im=new THREE.InstancedMesh(plankGeo,plankMat,Math.max(1,allPlanks.length)), m4=new THREE.Matrix4(), q=new THREE.Quaternion(), s=new THREE.Vector3(1,1,1), p=new THREE.Vector3(), col=new THREE.Color();
+  allPlanks.forEach(([x,z,a,alt],k)=>{ q.setFromAxisAngle(new THREE.Vector3(0,1,0),-a); p.set(x,.2,z); m4.compose(p,q,s); im.setMatrixAt(k,m4); im.setColorAt(k,col.set(alt?'#b98d4a':'#8a6234')); });
+  im.count=allPlanks.length; city.add(im); })();
+
+/* ---------- 行き交う人・荷車 ---------- */
+const people=[]; const skin=MC('#e0c070'), bodyCols=['#d9413a','#2e63e6','#ffe58a','#e8e4ff','#4f8f2f','#c06bd8'];
+DS.forEach((d,di)=>{
+  const [A,B]=d.bridge, dir=new THREE.Vector2(d.cx,d.cz).normalize();
+  const path=[dir.clone().multiplyScalar(1.6),A,B,new THREE.Vector2(d.cx,d.cz).sub(dir.clone().multiplyScalar(CELL*1.2))];
+  const lens=[]; let tot=0; for(let i=1;i<path.length;i++){ const l=path[i].distanceTo(path[i-1]); lens.push(l); tot+=l; }
+  const n=SP?2:5;
+  for(let k=0;k<n;k++){ const g=new THREE.Group(); city.add(g);
+    const cart=k===n-1;
+    if(cart){ mesh(G('cart',()=>new THREE.BoxGeometry(.34,.16,.22)),MCF('#8a6234'),0,.32,0,g); [-1,1].forEach(a=>mesh(G('wh',()=>new THREE.CylinderGeometry(.08,.08,.04,6)),MC('#3a2a1e'),0,.24,a*.13,g).rotation.x=Math.PI/2);
+      mesh(G('crate',()=>new THREE.BoxGeometry(.16,.12,.14)),MCF('#e0c070'),0,.46,0,g); }
+    mesh(G('pb',()=>new THREE.CylinderGeometry(.07,.09,.24,5)),MC(bodyCols[(di+k)%bodyCols.length]),cart?.28:0,.32,0,g);
+    mesh(G('ph',()=>new THREE.IcosahedronGeometry(.075,0)),skin,cart?.28:0,.52,0,g);
+    people.push({g,path,lens,tot,s:rnd(),sp:(.35+rnd()*.25)/tot,dirn:rnd()<.5?1:-1,side:(rnd()-.5)*.5});
+  }
+});
+
+/* ---------- 星と遠くの小岩 ---------- */
+const deco=new THREE.Group(); scene.add(deco);
+for(let i=0;i<16;i++){ const a=rnd()*Math.PI*2, rr=cityR+6+rnd()*14; const r=mesh(jitter(new THREE.DodecahedronGeometry(.3+rnd()*.5,0),.1),MF(i%3?'#2b3a78':'#4f8f2f'),Math.cos(a)*rr,-2+rnd()*6,Math.sin(a)*rr,deco); r.userData.p=rnd()*6; }
+const stars=(function(){ const n=SP?260:520, pos=new Float32Array(n*3), col=new Float32Array(n*3);
+  for(let i=0;i<n;i++){ const a=rnd()*Math.PI*2, e=(rnd()*1.1-.35)*Math.PI/2, r=150; pos[i*3]=Math.cos(a)*Math.cos(e)*r; pos[i*3+1]=Math.sin(e)*r; pos[i*3+2]=Math.sin(a)*Math.cos(e)*r;
+    const k=.35+rnd()*.65; col[i*3]=k*.85; col[i*3+1]=k*.88; col[i*3+2]=k; }
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(pos,3)); g.setAttribute('color',new THREE.BufferAttribute(col,3));
+  const s=new THREE.Points(g,new THREE.PointsMaterial({size:1,sizeAttenuation:false,vertexColors:true})); s.userData.base=col.slice(); scene.add(s); return s; })();
+camera.far=400; camera.updateProjectionMatrix(); postMat.uniforms.cf.value=camera.far;
+
+/* ---------- カメラ（見下ろし・ドラッグで移動・拡大縮小） ---------- */
+const YAW=-.62, PITCH=SP?1.12:.9;
+const ctl={tx:0,tz:2,dist:40}, ctlT={tx:0,tz:2,dist:40};
+let DMIN=7, DMAX=80, fitD=40;
+function fitDist(){ const rr=cityR+1.2, vH=camera.fov*Math.PI/360, hH=Math.atan(Math.tan(vH)*camera.aspect);
+  return Math.max(rr/Math.tan(hH), (rr*Math.sin(PITCH)+2.5)/Math.tan(vH))*1.02; }
+function layout(){ fitD=fitDist(); DMAX=fitD*1.25; DMIN=6.5; if(focus<0){ ctlT.dist=innerWidth<=700?fitD*.76:fitD*1.04; ctlT.tx=0; ctlT.tz=innerWidth<=700?0:2.4; if(!quest.hidden) questShift(); } }
+function questShift(){ if(innerWidth<=700) return; const R=right(); ctlT.tx-=R.x*cityR*.34; ctlT.tz-=R.z*cityR*.34; }
+const right=()=>new THREE.Vector3(Math.cos(YAW),0,-Math.sin(YAW)), toCam=()=>new THREE.Vector3(Math.sin(YAW),0,Math.cos(YAW));
+function clampT(){ const r=Math.hypot(ctlT.tx,ctlT.tz), m=cityR+2; if(r>m){ ctlT.tx*=m/r; ctlT.tz*=m/r; } ctlT.dist=Math.min(DMAX,Math.max(DMIN,ctlT.dist)); }
+// ドラッグ：前の指の位置と今の指の位置を、それぞれ地面（高さ0の平面）に当てて、その差だけ街をずらす。
+// 横と縦で向きが食い違うことがなく、つかんだ場所が指の下についてくる。
+const gPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0), pCam=new THREE.PerspectiveCamera(), pRay=new THREE.Raycaster(), pNdc=new THREE.Vector2(), gA=new THREE.Vector3(), gB=new THREE.Vector3();
+function groundAt(x,y,out){ pCam.copy(camera);
+  pCam.position.set(ctlT.tx+Math.sin(YAW)*Math.cos(PITCH)*ctlT.dist, Math.sin(PITCH)*ctlT.dist, ctlT.tz+Math.cos(YAW)*Math.cos(PITCH)*ctlT.dist);
+  pCam.lookAt(ctlT.tx,0,ctlT.tz); pCam.updateMatrixWorld();
+  pNdc.set(x/innerWidth*2-1,-(y/innerHeight)*2+1); pRay.setFromCamera(pNdc,pCam); return pRay.ray.intersectPlane(gPlane,out); }
+function pan(x0,y0,x1,y1){ if(!groundAt(x0,y0,gA)||!groundAt(x1,y1,gB)) return;
+  let dx=gA.x-gB.x, dz=gA.z-gB.z; const L=Math.hypot(dx,dz), M=ctlT.dist*.5; if(L>M){ dx*=M/L; dz*=M/L; }
+  ctlT.tx+=dx; ctlT.tz+=dz; clampT(); }
+
+/* ---------- 名札・看板 ---------- */
+const tagsEl=document.getElementById('tags'), v3=new THREE.Vector3();
+function proj(x,y,z){ v3.set(x,y,z); city.localToWorld(v3); v3.project(camera); return [(v3.x*.5+.5)*innerWidth,(-v3.y*.5+.5)*innerHeight,v3.z]; }
+DS.forEach((d,i)=>{ const el=document.createElement('button'); el.type='button'; el.className='dplate';
+  el.innerHTML=`${SP?d.sh.name.split('・')[0]:d.sh.name}<small>${d.sh.books.length}件</small><span class="q"></span>`; el.addEventListener('click',()=>focusDistrict(i)); tagsEl.appendChild(el); d.plate=el; });
+const pplate=document.createElement('div'); pplate.className='pplate'; pplate.textContent='MEDIA PARTNERS'; tagsEl.appendChild(pplate);
+const sign=document.createElement('div'); sign.className='sign'; tagsEl.appendChild(sign);
+newOnes.forEach(o=>{ const t=document.createElement('div'); t.className='newtag'; t.textContent='NEW'; tagsEl.appendChild(t); o.tag=t; });
+
+/* ---------- 操作 ---------- */
+const ray=new THREE.Raycaster(), ptr=new THREE.Vector2(); let hover=null, forced=null;
+const hits=BLD.map(o=>o.hit), grounds=DS.map(d=>d.g.children[0].children[0]);
+function pickAt(x,y){ ptr.set(x/innerWidth*2-1,-(y/innerHeight)*2+1); ray.setFromCamera(ptr,camera);
+  const h=ray.intersectObjects(hits,false); if(h.length) return {o:h[0].object.userData.o};
+  const g=ray.intersectObjects(grounds,false); if(g.length) return {d:grounds.indexOf(g[0].object)}; return null; }
+const ptrs=new Map(); let moved=0, pinch=null;
+canvas.addEventListener('pointerdown',e=>{ canvas.setPointerCapture(e.pointerId); ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY}); moved=0;
+  if(ptrs.size===2){ const [a,b]=[...ptrs.values()]; pinch={d:Math.hypot(a.x-b.x,a.y-b.y),dist:ctlT.dist}; } });
+canvas.addEventListener('pointermove',e=>{
+  if(ptrs.has(e.pointerId)){ const p=ptrs.get(e.pointerId), dx=e.clientX-p.x, dy=e.clientY-p.y; ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY}); moved+=Math.abs(dx)+Math.abs(dy);
+    if(ptrs.size===1 && moved>4){ pan(p.x,p.y,e.clientX,e.clientY); canvas.classList.add('dragging'); }
+    else if(ptrs.size===2 && pinch){ const [a,b]=[...ptrs.values()]; ctlT.dist=pinch.dist*pinch.d/Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)); clampT(); }
+    hover=null; return; }
+  if(e.pointerType==='mouse'){ const r=pickAt(e.clientX,e.clientY); hover=r&&r.o?r.o:null; canvas.style.cursor=hover?'pointer':(r&&r.d>=0?'zoom-in':'grab'); } });
+function endPtr(e){ const was=ptrs.size; ptrs.delete(e.pointerId); canvas.classList.remove('dragging'); if(ptrs.size<2) pinch=null;
+  if(e.type==='pointerup' && was===1 && moved<6){ const r=pickAt(e.clientX,e.clientY);
+    if(r&&r.o) openBook(r.o.b.id,null); else if(r&&r.d>=0) focusDistrict(r.d); } }
+canvas.addEventListener('pointerup',endPtr); canvas.addEventListener('pointercancel',endPtr);
+canvas.addEventListener('pointerleave',()=>{ if(!ptrs.size) hover=null; });
+canvas.addEventListener('wheel',e=>{ e.preventDefault(); ctlT.dist*=Math.exp(e.deltaY*.0012); clampT(); },{passive:false});
+document.getElementById('zin').addEventListener('click',()=>{ ctlT.dist*=.75; clampT(); });
+document.getElementById('zout').addEventListener('click',()=>{ ctlT.dist/=.75; clampT(); });
+
+/* 地区のメニュー */
+const menu=document.getElementById('menu'), mList=document.getElementById('mList'); let focus=-1, qIds=new Set();
+const shortPrice=b=>b.price==='お問い合わせ'?'お問い合わせ':b.price.replace(/<[^>]+>/g,'／').split('／')[0];
+function renderMenu(){ if(focus<0) return; const d=DS[focus];
+  document.getElementById('mTtl').textContent=d.sh.name; document.getElementById('mDesc').textContent=`${d.sh.desc}（${d.sh.books.length}）`;
+  mList.innerHTML=d.sh.books.map(b=>`<li><button class="mi${qIds.has(b.id)?' match':''}${b.o&&b.o.isNew?' isnew':''}" type="button" data-id="${b.id}"><span class="cur">▶</span><span>${b.name}<span class="nw">NEW</span><span class="hit">！お悩みに合う</span></span><span class="pr">${shortPrice(b)}</span></button></li>`).join(''); }
+function focusDistrict(i){ focus=i; const d=DS[i]; renderMenu(); DS.forEach((x,k)=>x.cat.classList.toggle('on',k===i)); menu.hidden=false; document.getElementById('hint').hidden=true;
+  quest.hidden=true; qbtn.setAttribute('aria-expanded','false'); if(innerWidth<=700) qbtn.hidden=true;
+  const sp=innerWidth<=700, dist=Math.min(DMAX,Math.max(DMIN, d.R*(sp?3.4:2.5)+6));
+  const off=sp? toCam().multiplyScalar(dist*.24) : right().multiplyScalar(d.R*.85);
+  ctlT.tx=d.cx+off.x; ctlT.tz=d.cz+off.z; ctlT.dist=dist;
+  const first=mList.querySelector('.mi.match')||mList.querySelector('.mi'); if(first) first.focus({preventScroll:true}); }
+function closeDistrict(){ focus=-1; DS.forEach(x=>x.cat.classList.remove('on')); menu.hidden=true; document.getElementById('hint').hidden=false; qbtn.hidden=false; layout(); }
+document.getElementById('mX').addEventListener('click',closeDistrict);
+document.getElementById('mPrev').addEventListener('click',()=>focusDistrict((focus+DS.length-1)%DS.length));
+document.getElementById('mNext').addEventListener('click',()=>focusDistrict((focus+1)%DS.length));
+mList.addEventListener('click',e=>{ const b=e.target.closest('.mi'); if(b) openBook(b.dataset.id,null); });
+mList.addEventListener('mouseover',e=>{ const b=e.target.closest('.mi'); forced=b?byId[b.dataset.id].o:null; });
+mList.addEventListener('mouseleave',()=>{forced=null;});
+mList.addEventListener('focusin',e=>{ const b=e.target.closest('.mi'); forced=b?byId[b.dataset.id].o:null; });
+mList.addEventListener('keydown',e=>{ const items=[...mList.querySelectorAll('.mi')], k=items.indexOf(document.activeElement);
+  if(e.key==='ArrowDown'){ e.preventDefault(); items[(k+1)%items.length].focus(); } if(e.key==='ArrowUp'){ e.preventDefault(); items[(k-1+items.length)%items.length].focus(); } });
+document.addEventListener('keydown',e=>{ if(stage.classList.contains('show')) return;
+  if(e.key==='Escape'&&!allEl.hidden){ closeAll(); return; }
+  if(e.key==='Escape'){ if(!quest.hidden) toggleQuest(false); else if(focus>=0) closeDistrict(); } });
+
+/* 分野から探す（左の一覧） */
+const catList=document.getElementById('catList');
+DS.forEach((d,i)=>{ const li=document.createElement('li'); li.innerHTML=`<button type="button" class="ci"><span class="cn">${d.sh.name}</span><span class="cc">${d.sh.books.length}</span><span class="cq"></span></button>`;
+  li.firstChild.addEventListener('click',()=>focusDistrict(i)); catList.appendChild(li); d.cat=li.firstChild; });
+
+/* すべてのサービスを一覧で見る */
+const allEl=document.getElementById('all');
+document.getElementById('allSub').textContent=`${DS.length}分野・${LIST.length}サービス。サービス名を押すと、詳しい内容が開きます。`;
+document.getElementById('allChips').innerHTML=DS.map((d,i)=>`<a href="#cat${i}">${d.sh.name}<small>${d.sh.books.length}</small></a>`).join('');
+function renderAll(){ document.getElementById('allBody').innerHTML=DS.map((d,i)=>`<section class="all-sec" id="cat${i}">
+  <h3>${d.sh.name}<small>${d.sh.books.length}件</small></h3><p class="all-desc">${d.sh.desc}</p>
+  <ul>${d.sh.books.map(b=>`<li><button type="button" class="ai${qIds.has(b.id)?' match':''}" data-id="${b.id}"><span class="an">${b.name}${b.o&&b.o.isNew?'<i class="anew">NEW</i>':''}</span><span class="ap">${shortPrice(b)}</span></button></li>`).join('')}</ul></section>`).join(''); }
+allEl.addEventListener('click',e=>{ const b=e.target.closest('.ai'); if(b) openBook(b.dataset.id,null);
+  const a=e.target.closest('.all-chips a'); if(a){ e.preventDefault(); const t=document.querySelector(a.getAttribute('href')); if(t) allEl.scrollTo({top:t.offsetTop-12,behavior:'smooth'}); } });
+function openAll(){ renderAll(); allEl.hidden=false; allEl.scrollTop=0; document.getElementById('allX').focus({preventScroll:true}); }
+function closeAll(){ allEl.hidden=true; }
+document.getElementById('allOpen').addEventListener('click',openAll);
+document.getElementById('listBtn').addEventListener('click',openAll);
+document.getElementById('allX').addEventListener('click',closeAll);
+
+/* クエスト */
+const quest=document.getElementById('quest'), qbtn=document.getElementById('qbtn'), qList=document.getElementById('qList');
+ISSUES.forEach(([t],i)=>{ const li=document.createElement('li'); li.className='qi'; li.innerHTML=`<label><input type="checkbox" value="${i}"><span class="box"></span><span>${t}</span></label>`; qList.appendChild(li); });
+function toggleQuest(on){ quest.hidden=!on; qbtn.setAttribute('aria-expanded',on); document.getElementById('cats').classList.toggle('off',on); if(on&&innerWidth<=700&&focus>=0) closeDistrict(); if(focus<0) layout(); }
+qbtn.addEventListener('click',()=>toggleQuest(quest.hidden));
+function refreshQuest(){ const sel=[...qList.querySelectorAll('input:checked')].map(x=>+x.value);
+  qIds=new Set(); sel.forEach(i=>ISSUES[i][1].forEach(id=>qIds.add(id)));
+  BLD.forEach(o=>o.mk.visible=qIds.has(o.b.id));
+  DS.forEach(d=>{ const n=d.sh.books.filter(b=>qIds.has(b.id)).length; d.plate.classList.toggle('qlit',n>0); d.plate.querySelector('.q').textContent=n?`！${n}`:''; d.cat.querySelector('.cq').textContent=n?`！${n}`:''; d.cat.classList.toggle('qlit',n>0); });
+  document.getElementById('qCnt').textContent=[...qIds].filter(id=>byId[id]).length;
+  const qn=document.getElementById('qn'); qn.textContent=sel.length; qn.classList.toggle('on',sel.length>0); renderMenu(); }
+qList.addEventListener('change',refreshQuest);
+document.getElementById('qReset').addEventListener('click',()=>{ qList.querySelectorAll('input').forEach(x=>x.checked=false); refreshQuest(); });
+
+/* ---------- ループ ---------- */
+const clock=new THREE.Clock(); let fpsN=0,fpsT=0; window.__fps=0; const t0=performance.now();
+function frame(){
+  requestAnimationFrame(frame);
+  const dt=Math.min(clock.getDelta(),.05), t=clock.elapsedTime;
+  fpsN++; fpsT+=dt; if(fpsT>=1){ window.__fps=fpsN/fpsT; fpsN=0; fpsT=0; }
+  city.position.y=Math.sin(t*.4)*.12;
+  DS.forEach((d,i)=>{ d.I.anim(t); d.fx.update(t);
+    d.boats.forEach(bt=>{ const a=bt.userData.p+t*.12, rr=d.R+1.3; bt.position.set(d.cx+Math.cos(a)*rr,-.05+Math.sin(t*1.5+bt.userData.p)*.06,d.cz+Math.sin(a)*rr); bt.rotation.y=-a; }); });
+  plaza.userData.fountain.update(t); plaza.userData.flags.forEach((f,k)=>f.rotation.y=Math.sin(t*1.8+k)*.35);
+  people.forEach(p=>{ p.s+=p.sp*dt*p.dirn; if(p.s>1){p.s=1;p.dirn=-1;} if(p.s<0){p.s=0;p.dirn=1;}
+    let L=p.s*p.tot, i=0; while(i<p.lens.length-1 && L>p.lens[i]){ L-=p.lens[i]; i++; }
+    const a=p.path[i], b=p.path[i+1], f=Math.min(1,L/p.lens[i]), x=a.x+(b.x-a.x)*f, z=a.y+(b.y-a.y)*f, nx=-(b.y-a.y)/p.lens[i], nz=(b.x-a.x)/p.lens[i];
+    p.g.position.set(x+nx*p.side,.18+Math.abs(Math.sin(t*9+p.side*20))*.03,z+nz*p.side); p.g.rotation.y=Math.atan2(-(b.y-a.y),(b.x-a.x))+(p.dirn<0?Math.PI:0); });
+  // 新しい建物：足場から建ち上がる
+  const el=(performance.now()-t0)/1000;
+  newOnes.forEach((o,k)=>{ const s=Math.min(1,Math.max(0,(el-1.4-k*.5)/2.2)), e=1-Math.pow(1-s,3);
+    o.g.children.forEach(c=>{ if(c!==o.scaf) c.scale.y=Math.max(.02,e); }); if(o.scaf) o.scaf.visible=s<1; });
+  BLD.forEach(o=>{ const on=(hover===o||forced===o); o.lift+=((on?.18:0)-o.lift)*.2; o.g.position.y=o.lift;
+    if(o.mk.visible){ const ms=Math.min(2.6,Math.max(1,ctl.dist/22)); o.mk.scale.setScalar(ms); o.mk.position.y=o.top+.5+ms*.5+Math.sin(t*3+o.cell[0])*.12; o.mk.rotation.y=t*1.8; } });
+  deco.children.forEach(r=>{ r.position.y+=Math.sin(t*.5+r.userData.p)*.003; r.rotation.y+=dt*.15; });
+  const sc=stars.geometry.attributes.color, sb=stars.userData.base;
+  for(let i=0;i<sc.count;i+=7){ const k=.6+.4*Math.sin(t*2+i); sc.array[i*3]=sb[i*3]*k; sc.array[i*3+1]=sb[i*3+1]*k; sc.array[i*3+2]=sb[i*3+2]*k; } sc.needsUpdate=true;
+  // カメラ
+  const f=1-Math.exp(-dt*3.2); ctl.tx+=(ctlT.tx-ctl.tx)*f; ctl.tz+=(ctlT.tz-ctl.tz)*f; ctl.dist+=(ctlT.dist-ctl.dist)*f;
+  camera.position.set(ctl.tx+Math.sin(YAW)*Math.cos(PITCH)*ctl.dist, Math.sin(PITCH)*ctl.dist, ctl.tz+Math.cos(YAW)*Math.cos(PITCH)*ctl.dist);
+  camera.lookAt(ctl.tx,0,ctl.tz);
+  // 名札
+  const tc=toCam();
+  DS.forEach((d,i)=>{ const [x,y]=proj(d.cx+tc.x*(d.R+.3),-.6,d.cz+tc.z*(d.R+.3)); d.plate.style.left=x+'px'; d.plate.style.top=y+'px'; d.plate.style.opacity=(focus>=0&&focus!==i)?.35:1; });
+  { const [x,y]=proj(tc.x*(PLAZA_R+.2),-.5,tc.z*(PLAZA_R+.2)); pplate.style.left=x+'px'; pplate.style.top=y+'px'; }
+  const sh=forced||hover;
+  if(sh){ const [x,y]=proj(sh.d.cx+C(sh.cell[0]),sh.top+.5+sh.lift,sh.d.cz+C(sh.cell[1])); sign.style.left=x+'px'; sign.style.top=y+'px';
+    if(sign.dataset.id!==sh.b.id){ sign.dataset.id=sh.b.id; sign.innerHTML=`<b>${sh.b.name}</b><small>${sh.d.sh.name}${sh.isNew?' ・ NEW':''}</small>`; } sign.classList.add('on'); }
+  else sign.classList.remove('on');
+  newOnes.forEach(o=>{ const [x,y]=proj(o.d.cx+C(o.cell[0]),o.top+1.25,o.d.cz+C(o.cell[1])); o.tag.style.left=x+'px'; o.tag.style.top=y+'px'; o.tag.style.opacity=(sh===o)?0:1; });
+  renderer.setRenderTarget(rt); renderer.render(scene,camera);
+  renderer.setRenderTarget(rtQ); renderer.render(postScene,ortho);
+  renderer.setRenderTarget(null); renderer.render(blitScene,ortho);
+}
+setPalette(palIdx); resize(); addEventListener('resize',resize);
+ctl.dist=fitD*1.6; ctl.tx=ctlT.tx; ctl.tz=ctlT.tz;
+requestAnimationFrame(frame);
+setTimeout(()=>document.getElementById('boot').classList.add('off'),300);
+const hintEl=document.getElementById('hint'), hintSp=document.getElementById('hintSp'); const hideHint=()=>{hintEl.style.display='none'; hintSp.style.display='none';}; setTimeout(hideHint,10000); canvas.addEventListener('pointerdown',hideHint,{once:true});
+
+/* 確認用：?quest=0,8&qopen=1 ／ ?focus=1 ／ ?hoverb=<id> ／ ?open=<id> ／ ?pal=1 */
+if(P.get('quest')){ P.get('quest').split(',').forEach(v=>{ const x=qList.querySelector(`input[value="${v}"]`); if(x) x.checked=true; }); refreshQuest(); }
+if(P.get('qopen')) toggleQuest(true);
+if(P.get('all')) openAll();
+if(P.get('hoverb') && byId[P.get('hoverb')]) forced=byId[P.get('hoverb')].o;
+if(P.get('focus')) setTimeout(()=>focusDistrict(+P.get('focus')),200);
+if(P.get('open')) setTimeout(()=>openBook(P.get('open'),null),2600);
+window.__machi={DS,BLD,cityR,camera,ctl,ctlT,city};
+})();
+</script>
+</body>
+</html>
