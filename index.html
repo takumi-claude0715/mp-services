@@ -130,6 +130,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .all-open{display:block;width:100%;margin-top:8px;padding:9px 8px;font-size:14px;font-weight:700;color:#0b0f24;background:var(--gold);box-shadow:3px 3px 0 #05060f}
 .all-open:hover{background:#ffe58a}
 .listbtn{display:none}
+.pdf-link{display:block;margin-top:8px;padding:8px;text-align:center;font-size:13.5px;font-weight:700;color:#EEF0FF;text-decoration:underline;text-underline-offset:3px}
+.pdf-link:hover{color:var(--gold)}
+.all-btns{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.all-pdf{padding:9px 16px;font-size:14px;font-weight:700;color:var(--navy);background:#fff;border:2px solid #C9CCEA;text-decoration:none}
+.all-pdf:hover{border-color:var(--navy)}
+.pdf-link:focus-visible,.all-pdf:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .hint-sp{display:none}
 
 /* すべてのサービス一覧 */
@@ -183,7 +189,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   .listbtn{display:block;left:auto;right:64px;bottom:14px;font-size:14px;padding:8px 12px}
   .all-in{padding:24px 14px 40px}
   .all-head{flex-direction:column-reverse}
-  .all-x{align-self:flex-end}
+  .all-btns{align-self:flex-end}
   .all-head h2{font-size:26px}
   .all-sec{padding:16px 14px 10px}
   .all-sec ul{grid-template-columns:1fr}
@@ -346,6 +352,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   <p class="w-ttl">分野から探す</p>
   <ul id="catList"></ul>
   <button class="all-open" type="button" id="allOpen">すべてのサービスを一覧で見る</button>
+  <a class="pdf-link" href="https://drive.google.com/file/d/1sxZCuUBrHB78-Xzjjn6zrFKc8DpWnYdW/view?usp=sharing" target="_blank" rel="noopener">PDF版をひらく</a>
 </nav>
 <div class="zoom"><button class="win" id="zin" type="button" aria-label="近づく">+</button><button class="win" id="zout" type="button" aria-label="遠ざかる">−</button></div>
 <div class="tags" id="tags"></div>
@@ -371,7 +378,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   <div class="all-in">
     <header class="all-head">
       <div><p class="all-co">MEDIA PARTNERS</p><h2 id="allTtl">取扱サービス一覧</h2><p class="all-sub" id="allSub"></p></div>
-      <button class="all-x" type="button" id="allX">×　街の表示にもどる</button>
+      <div class="all-btns"><a class="all-pdf" href="https://drive.google.com/file/d/1sxZCuUBrHB78-Xzjjn6zrFKc8DpWnYdW/view?usp=sharing" target="_blank" rel="noopener">PDF版をひらく</a><button class="all-x" type="button" id="allX">×　街の表示にもどる</button></div>
     </header>
     <nav class="all-chips" id="allChips" aria-label="分野"></nav>
     <div id="allBody"></div>
