@@ -41,6 +41,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .zoom button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 
 /* 地区の名札・看板 */
+.warn{display:inline-block;font-style:normal;font-family:var(--gothic);font-weight:700;font-size:11px;line-height:1.5;color:#3a2a00;background:#FFE14D;padding:0 6px;margin-left:6px;border-radius:3px;vertical-align:middle}
 .tags{position:fixed;inset:0;z-index:5;pointer-events:none}
 .dplate{position:absolute;transform:translate(-50%,0);white-space:nowrap;font-family:var(--gothic);font-weight:700;font-size:14px;color:#FFF4D6;pointer-events:auto;
   background:#2a1d10;padding:3px 10px 4px;border:2px solid #E8B96A;box-shadow:0 0 0 2px #120b05, 3px 3px 0 2px rgba(0,0,0,.5);cursor:pointer;transition:opacity .2s}
@@ -450,7 +451,7 @@ function coverHTML(b,i,s){
   const ts=Math.max(26,Math.min(46,Math.floor(380/(L*1.15))));
   const tsm=L>12?20:L>8?23:26;
   return `<div class="cv" style="--ts:${ts}px;--tsm:${tsm}px"><span class="cv-frame"></span><span class="cv-band t"></span><span class="cv-band b"></span>
-    <p class="cv-no">No.${pad(i+1)}</p><p class="cv-genre">${s.name}</p>
+    <p class="cv-no">No.${pad(i+1)}</p>${b.warn?`<p class="warn">${b.warn}</p>`:''}<p class="cv-genre">${s.name}</p>
     <p class="cv-ttl"><span class="m">${m}</span>${sub?`<span class="s">${sub}</span>`:''}</p>
     <svg class="cv-mark" viewBox="0 0 120 80" aria-hidden="true"><path d="${BLOB}"/></svg></div>`;
 }
@@ -1138,7 +1139,7 @@ const menu=document.getElementById('menu'), mList=document.getElementById('mList
 const shortPrice=b=>b.price==='お問い合わせ'?'お問い合わせ':b.price.replace(/<[^>]+>/g,'／').split('／')[0];
 function renderMenu(){ if(focus<0) return; const d=DS[focus];
   document.getElementById('mTtl').textContent=d.sh.name; document.getElementById('mDesc').textContent=`${d.sh.desc}（${d.sh.books.length}）`;
-  mList.innerHTML=d.sh.books.map(b=>`<li><button class="mi${qIds.has(b.id)?' match':''}${b.o&&b.o.isNew?' isnew':''}" type="button" data-id="${b.id}"><span class="cur">▶</span><span>${b.name}<span class="nw">NEW</span><span class="hit">！お悩みに合う</span></span><span class="pr">${shortPrice(b)}</span></button></li>`).join(''); }
+  mList.innerHTML=d.sh.books.map(b=>`<li><button class="mi${qIds.has(b.id)?' match':''}${b.o&&b.o.isNew?' isnew':''}" type="button" data-id="${b.id}"><span class="cur">▶</span><span>${b.name}${b.warn?`<i class="warn">${b.warn}</i>`:''}<span class="nw">NEW</span><span class="hit">！お悩みに合う</span></span><span class="pr">${shortPrice(b)}</span></button></li>`).join(''); }
 function focusDistrict(i){ focus=i; const d=DS[i]; renderMenu(); DS.forEach((x,k)=>x.cat.classList.toggle('on',k===i)); menu.hidden=false; document.getElementById('hint').hidden=true;
   quest.hidden=true; qbtn.setAttribute('aria-expanded','false'); if(innerWidth<=700) qbtn.hidden=true;
   const sp=innerWidth<=700, dist=Math.min(DMAX,Math.max(DMIN, d.R*(sp?3.4:2.5)+6));
@@ -1170,7 +1171,7 @@ document.getElementById('allSub').textContent=`${DS.length}分野・${LIST.lengt
 document.getElementById('allChips').innerHTML=DS.map((d,i)=>`<a href="#cat${i}">${d.sh.name}<small>${d.sh.books.length}</small></a>`).join('');
 function renderAll(){ document.getElementById('allBody').innerHTML=DS.map((d,i)=>`<section class="all-sec" id="cat${i}">
   <h3>${d.sh.name}<small>${d.sh.books.length}件</small></h3><p class="all-desc">${d.sh.desc}</p>
-  <ul>${d.sh.books.map(b=>`<li><button type="button" class="ai${qIds.has(b.id)?' match':''}" data-id="${b.id}"><span class="an">${b.name}${b.o&&b.o.isNew?'<i class="anew">NEW</i>':''}</span><span class="ap">${shortPrice(b)}</span></button></li>`).join('')}</ul></section>`).join(''); }
+  <ul>${d.sh.books.map(b=>`<li><button type="button" class="ai${qIds.has(b.id)?' match':''}" data-id="${b.id}"><span class="an">${b.name}${b.warn?`<i class="warn">${b.warn}</i>`:''}${b.o&&b.o.isNew?'<i class="anew">NEW</i>':''}</span><span class="ap">${shortPrice(b)}</span></button></li>`).join('')}</ul></section>`).join(''); }
 allEl.addEventListener('click',e=>{ const b=e.target.closest('.ai'); if(b) openBook(b.dataset.id,null);
   const a=e.target.closest('.all-chips a'); if(a){ e.preventDefault(); const t=document.querySelector(a.getAttribute('href')); if(t) allEl.scrollTo({top:t.offsetTop-12,behavior:'smooth'}); } });
 function openAll(){ renderAll(); allEl.hidden=false; allEl.scrollTop=0; document.getElementById('allX').focus({preventScroll:true}); }
@@ -1226,7 +1227,7 @@ function frame(){
   { const [x,y]=proj(tc.x*(PLAZA_R+.2),-.5,tc.z*(PLAZA_R+.2)); pplate.style.left=x+'px'; pplate.style.top=y+'px'; }
   const sh=forced||hover;
   if(sh){ const [x,y]=proj(sh.d.cx+C(sh.cell[0]),sh.top+.5+sh.lift,sh.d.cz+C(sh.cell[1])); sign.style.left=x+'px'; sign.style.top=y+'px';
-    if(sign.dataset.id!==sh.b.id){ sign.dataset.id=sh.b.id; sign.innerHTML=`<b>${sh.b.name}</b><small>${sh.d.sh.name}${sh.isNew?' ・ NEW':''}</small>`; } sign.classList.add('on'); }
+    if(sign.dataset.id!==sh.b.id){ sign.dataset.id=sh.b.id; sign.innerHTML=`<b>${sh.b.name}</b>${sh.b.warn?`<i class="warn">${sh.b.warn}</i>`:''}<small>${sh.d.sh.name}${sh.isNew?' ・ NEW':''}</small>`; } sign.classList.add('on'); }
   else sign.classList.remove('on');
   newOnes.forEach(o=>{ const [x,y]=proj(o.d.cx+C(o.cell[0]),o.top+1.25,o.d.cz+C(o.cell[1])); o.tag.style.left=x+'px'; o.tag.style.top=y+'px'; o.tag.style.opacity=(sh===o)?0:1; });
   renderer.setRenderTarget(rt); renderer.render(scene,camera);

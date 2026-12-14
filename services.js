@@ -1,5 +1,5 @@
 // このファイルは update_services.py が自動で作ります。直接書き換えないでください。
-// 作成日: 2026-11-16  元データ: 取扱サービス一覧_お客様向け_v1.md
+// 作成日: 2026-12-14  元データ: 取扱サービス一覧_お客様向け_v1.md
 window.MP_DISTRICTS = [
  {
   "key": "ai",
@@ -165,16 +165,17 @@ window.MP_SERVICES = [
  },
  {
   "id": "medilead",
-  "name": "MEdiLead（GoogleMap広告）",
+  "name": "GoogleMap広告",
   "genre": "集客・販促",
   "district": "mk",
   "what": "Googleマップ上に広告を出し、来店や問い合わせにつなげる。",
   "who": "広告の枠を使って、すぐに表示を増やしたい店舗",
   "price": "初期4万円＋月3万円／6万円／9万円",
   "tax": "n",
-  "more": "",
+  "more": "サービス名は現在変更の準備中です。",
   "building": "",
-  "added": ""
+  "added": "",
+  "warn": "名称変更中"
  },
  {
   "id": "chatgptad",
